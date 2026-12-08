@@ -116,7 +116,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "={{ $json.telegram_text }}",
         "additionalFields": {}
       },
@@ -318,7 +318,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Dict Grower: 0 WeeklyDump rows. Skip.",
         "additionalFields": {
           "appendAttribution": false

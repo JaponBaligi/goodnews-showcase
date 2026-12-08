@@ -106,7 +106,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Video Suggestion Preview for Goodnews Game: https://preview.example.com/?video={{ $('Select Random One').item.json['Name (On Drive)'] }}.mp4",
         "additionalFields": {
           "disable_web_page_preview": false
@@ -132,7 +132,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "message": "Should i post it on Goodnews Game?",
         "approvalOptions": {
           "values": {
@@ -355,7 +355,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Video Suggestion Preview for Goodnews Tech: https://preview.example.com/?video={{ $('Select Random One1').item.json['Name (On Drive)'] }}.mp4",
         "additionalFields": {
           "disable_web_page_preview": false
@@ -381,7 +381,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "message": "Should i post it on Goodnews Tech?",
         "approvalOptions": {
           "values": {
@@ -677,7 +677,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Video Suggestion Preview for Goodnews Sport: https://preview.example.com/?video={{ $('Select Random One2').item.json['Name (On Drive)'] }}.mp4",
         "additionalFields": {
           "disable_web_page_preview": false
@@ -703,7 +703,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "message": "Should i post it on Goodnews Sport?",
         "approvalOptions": {
           "values": {
@@ -1097,7 +1097,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Game Youtube!",
         "additionalFields": {}
       },
@@ -1119,7 +1119,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Game Instagram!",
         "additionalFields": {}
       },
@@ -1141,7 +1141,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Tech Instagram!",
         "additionalFields": {}
       },
@@ -1163,7 +1163,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Tech Youtube!",
         "additionalFields": {}
       },
@@ -1208,7 +1208,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Sport Instagram!",
         "additionalFields": {}
       },
@@ -1231,7 +1231,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Sport Youtube!",
         "additionalFields": {}
       },
@@ -1370,7 +1370,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=on posting game channel, encountered error, on node : Publish check error : YT or IG post incomplete",
         "additionalFields": {}
       },
@@ -1436,7 +1436,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=on posting tech channel, encountered error, on node : Publish1 check error : YT or IG post incomplete",
         "additionalFields": {}
       },
@@ -1503,7 +1503,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=on posting sport channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
         "additionalFields": {}
       },
@@ -1619,7 +1619,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Everything looks posted on Goodnews Game! Chill a bit",
         "additionalFields": {}
       },
@@ -1675,7 +1675,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Everything looks posted on Goodnews Tech! Chill a bit",
         "additionalFields": {}
       },
@@ -1732,7 +1732,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Everything looks posted on Goodnews Sport! Chill a bit",
         "additionalFields": {}
       },
@@ -1834,7 +1834,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Looking up for unpublished videos and selecting one",
         "additionalFields": {}
       },
@@ -2593,7 +2593,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Everything looks posted on Goodnews Beauty! Chill a bit",
         "additionalFields": {}
       },
@@ -2838,7 +2838,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Beauty Instagram!",
         "additionalFields": {}
       },
@@ -2861,7 +2861,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Beauty Youtube!",
         "additionalFields": {}
       },
@@ -2884,7 +2884,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=on posting beauty channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
         "additionalFields": {}
       },
@@ -3138,7 +3138,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "Everything looks posted on Goodnews Style! Chill a bit",
         "additionalFields": {}
       },
@@ -3383,7 +3383,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Style Instagram!",
         "additionalFields": {}
       },
@@ -3406,7 +3406,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=Done! Posted on Goodnews Style Youtube!",
         "additionalFields": {}
       },
@@ -3429,7 +3429,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "=on posting style channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
         "additionalFields": {}
       },

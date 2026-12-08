@@ -1723,7 +1723,7 @@
     },
     {
       "parameters": {
-        "chatId": "1448568675",
+        "chatId": "CHAT_ID_EXAMPLE",
         "text": "={{ $('Prepare Telegram Ask').item.json.telegram_text }}",
         "additionalFields": {
           "appendAttribution": false
