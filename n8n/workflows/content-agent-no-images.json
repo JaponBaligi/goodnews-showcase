@@ -1,0 +1,2299 @@
+{
+  "updatedAt": "2026-09-20T23:33:12.368Z",
+  "createdAt": "2026-09-02T09:56:17.828Z",
+  "id": "pgPN1jB3JDoENYCs",
+  "name": "Content Agent — No Images",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Cook Order\n(legacy)",
+        "height": 240,
+        "width": 160,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        144
+      ],
+      "id": "d7832d29-ba28-4b69-852a-5b4400c2cf6b",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Baking Factory Like Boss",
+        "height": 1680,
+        "width": 2528,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        96
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "start-no-images",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        64,
+        224
+      ],
+      "id": "cd28e78d-6d90-48d8-91b5-f3b802497d02",
+      "name": "Webhook11",
+      "webhookId": "DRIVE_FOLDER_EXAMPLE",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Get content info and update status",
+        "height": 224,
+        "width": 480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        448
+      ],
+      "id": "4155425a-04e2-4b89-90d1-ae40430f3481",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "content": "## Get  Video",
+        "height": 224,
+        "width": 656,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        704
+      ],
+      "id": "0f22dbb1-6452-4890-91aa-da0940e9f88c",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Get Content Info').first().json.Link }}",
+          "mode": "id"
+        },
+        "options": {
+          "fileName": "={{ $('Set').first().json.fileId }}.mp4"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1328,
+        768
+      ],
+      "id": "6921ebb9-1329-4193-be36-2964c95059a7",
+      "name": "Steve Jumps",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get the duration of speech for trimming video/music",
+        "height": 224,
+        "width": 976,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        704
+      ],
+      "id": "69b4d258-a603-4c91-961a-15d9b079a96b",
+      "name": "Sticky Note21"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/subtitles/{{ $('Set').first().json.fileId }}.ass",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        1040
+      ],
+      "id": "7aed792f-8aba-48a4-98b4-fc2ee2555d76",
+      "name": "Save ass"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== CONFIGURATION VARIABLES =====\nconst CONFIG = {\n  wordsToShow: 3,\n\n  fontName: 'DynaPuff',\n  fontSize: 75,\n  fontColor: '00FFFFFF',\n  outlineColor: '00000000',\n  backgroundColor: '70000000',\n\n  highlightFontSize: 165,\n  highlightColor: '0000FFFF',\n\n  bold: 0,\n  italic: 0,\n  underline: 0,\n  strikeout: 0,\n\n  scaleX: 100,\n  scaleY: 100,\n  spacing: 2,\n  angle: 0,\n\n  borderStyle: 1,\n  outline: 6,\n  shadow: 1,\n\n  alignment: 2,\n  marginL: 40,\n  marginR: 40,\n  marginV: 620,\n\n  videoWidth: 1080,\n  videoHeight: 1920,\n\n  maxGapTimeMs: 1800,\n\n  outputFileName: `${$('Set').first().json.fileId}.ass`\n};\n\n// ===== INPUT: FASTER-WHISPER OUTPUT =====\nconst asr = $('Correct ASR Names').first().json;\n\nif (!asr || !Array.isArray(asr.segments)) {\n  throw new Error('Invalid faster-whisper response');\n}\n\n// ===== NORMALIZE SEGMENTS & WORDS =====\nlet globalWordIndex = 0;\n\nconst segments = asr.segments.map(seg => ({\n  start: seg.start,\n  end: seg.end,\n  text: seg.text,\n  words: (seg.words || []).map(w => ({\n    word: w.word.trim(),\n    start: w.start,\n    end: w.end,\n    index: globalWordIndex++\n  }))\n}));\n\nif (segments.length === 0) {\n  throw new Error('No segments from faster-whisper');\n}\n\n// ===== ASS HEADER =====\nlet ass = `[Script Info]\nTitle: Sentence-Aware Fixed Position Subtitles\nScriptType: v4.00+\nPlayResX: ${CONFIG.videoWidth}\nPlayResY: ${CONFIG.videoHeight}\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,${CONFIG.fontName},${CONFIG.fontSize},&H${CONFIG.fontColor},&H${CONFIG.outlineColor},&H${CONFIG.outlineColor},&H${CONFIG.backgroundColor},${CONFIG.bold},${CONFIG.italic},${CONFIG.underline},${CONFIG.strikeout},${CONFIG.scaleX},${CONFIG.scaleY},${CONFIG.spacing},${CONFIG.angle},${CONFIG.borderStyle},${CONFIG.outline},${CONFIG.shadow},${CONFIG.alignment},${CONFIG.marginL},${CONFIG.marginR},${CONFIG.marginV},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\n// ===== HELPERS =====\nfunction formatTime(sec) {\n  const h = Math.floor(sec / 3600);\n  const m = Math.floor((sec % 3600) / 60);\n  const s = Math.floor(sec % 60);\n  const cs = Math.floor((sec - Math.floor(sec)) * 100);\n  return `${h}:${m.toString().padStart(2, '0')}:${s\n    .toString()\n    .padStart(2, '0')}.${cs.toString().padStart(2, '0')}`;\n}\n\nfunction createSubtitleText(wordGroup, highlightIndex) {\n  let line = '';\n\n  wordGroup.forEach((word, i) => {\n    if (i > 0) line += ' ';\n\n    if (i === highlightIndex) {\n      line += `{\\\\fs${CONFIG.highlightFontSize}\\\\c&H${CONFIG.highlightColor}&}${word.word}{\\\\r}`;\n    } else {\n      line += word.word;\n    }\n  });\n\n  return line;\n}\n\n// ===== FLATTEN WORDS =====\nlet allWords = [];\nsegments.forEach(segment => {\n  allWords = allWords.concat(segment.words);\n});\n\nallWords.sort((a, b) => a.start - b.start);\n\n// ===== GROUPING LOGIC =====\nfunction createSentenceAwareGroups(words) {\n  const groups = [];\n  let currentGroup = [];\n\n  for (let i = 0; i < words.length; i++) {\n    const w = words[i];\n    currentGroup.push(w);\n\n    const endsSentence = /[.!?]$/.test(w.word);\n\n    if (\n      currentGroup.length >= CONFIG.wordsToShow ||\n      endsSentence ||\n      i === words.length - 1\n    ) {\n      groups.push([...currentGroup]);\n      currentGroup = [];\n    }\n  }\n\n  return groups;\n}\n\nconst wordGroups = createSentenceAwareGroups(allWords);\n\n// ===== MAP WORD → GROUP =====\nconst wordToGroupMap = new Map();\nwordGroups.forEach((group, gIndex) => {\n  group.forEach((word, wIndex) => {\n    wordToGroupMap.set(word.index, {\n      groupIndex: gIndex,\n      positionIndex: wIndex\n    });\n  });\n});\n\n// ===== BUILD DIALOGUES =====\nlet dialogueLines = [];\n\nfor (const word of allWords) {\n  const map = wordToGroupMap.get(word.index);\n  if (!map) continue;\n\n  const group = wordGroups[map.groupIndex];\n\n  dialogueLines.push({\n    start: word.start,\n    end: word.end,\n    formattedStart: formatTime(word.start),\n    formattedEnd: formatTime(word.end),\n    text: createSubtitleText(group, map.positionIndex),\n    group: map.groupIndex\n  });\n}\n\n// ===== GAP FILL =====\nfor (let i = 0; i < dialogueLines.length - 1; i++) {\n  const cur = dialogueLines[i];\n  const next = dialogueLines[i + 1];\n\n  if (\n    cur.group === next.group &&\n    next.start - cur.end > 0 &&\n    next.start - cur.end <= CONFIG.maxGapTimeMs / 1000\n  ) {\n    cur.end = next.start;\n    cur.formattedEnd = formatTime(cur.end);\n  }\n}\n\n// ===== WRITE ASS =====\ndialogueLines.forEach(line => {\n  ass += `Dialogue: 0,${line.formattedStart},${line.formattedEnd},Default,,0,0,0,,${line.text}\\n`;\n});\n\n// ===== OUTPUT =====\nreturn [\n  {\n    json: {},\n    binary: {\n      data: await this.helpers.prepareBinaryData(\n        Buffer.from(ass),\n        CONFIG.outputFileName,\n        'text/ass'\n      )\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        1040
+      ],
+      "id": "c50a4157-cfe6-4c44-82a8-e24469353267",
+      "name": "Create Ass"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fileName = $('Get Boi a Chair').first().json.fileName;\n\nreturn [\n  {\n    json: {\n      width: 1080,\n      height: 1920,\n      fileName: fileName\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        1040
+      ],
+      "id": "267ec8a4-1140-4ca0-90f6-7ecae738f3c7",
+      "name": "Set Video Res"
+    },
+    {
+      "parameters": {
+        "command": "=docker exec n8n \\ffprobe -v error -show_entries stream=width,height -of default=noprint_wrappers=1 {{ $('Get Boi a Chair').item.json.fileName }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1040
+      ],
+      "id": "326f3466-7554-4d8c-b839-e7cb4fca6ab0",
+      "name": "Check Video Res",
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Create subtitle with visual effects",
+        "height": 224,
+        "width": 1344,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        976
+      ],
+      "id": "030013d9-af73-452b-9a47-873281594357",
+      "name": "Sticky Note26"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/videos/{{ $('Set').first().json.fileId }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        768
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Get Boi a Chair"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $json.id || $json.Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Started"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        816,
+        512
+      ],
+      "id": "c6e0274a-cf77-4e73-99ac-d1c392e6a19f",
+      "name": "Update Status",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/voices/{{ $('Set').item.json.fileId }}.wav",
+        "dataPropertyName": "=data",
+        "options": {
+          "append": false
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        512
+      ],
+      "id": "df64d9ef-ca13-4d57-927b-531a07228f0f",
+      "name": "Save TTS"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/subtitles/{{ $('Set').item.json.fileId }}.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2448,
+        512
+      ],
+      "id": "c881de8a-68cd-47b3-8ff5-d4478bf2abb4",
+      "name": "Save Subtitles"
+    },
+    {
+      "parameters": {
+        "command": "=docker exec n8n \\\nffprobe -v error -show_entries format=duration -of csv=p=0 \\\n\"{{ $('Save TTS').first().json.fileName }}\"\n"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        320,
+        768
+      ],
+      "id": "e4b20331-6255-48d7-a200-f126f0b7db88",
+      "name": "Get Subtitle Duration",
+      "executeOnce": true,
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2873e33-da50-4d92-87c5-cd287832390f",
+              "name": "stdout",
+              "value": "={{ String(Math.round(Number($json.stdout))) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        768
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Normalize Duration"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Select Random One').first().json.id || $('Select Random One').firs\n.json.Id }}"
+            },
+            {
+              "fieldName": "Video (sec)",
+              "fieldValue": "={{ $('Calculate Target Duration').item.json.targetDuration }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        768
+      ],
+      "id": "749b3530-4683-43ef-a007-6618319d32ae",
+      "name": "Update Duration",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Get Content Info').first().json.Music }}",
+          "mode": "id"
+        },
+        "options": {
+          "fileName": "={{ $('Set').first().json.fileId }}.mp3"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        320,
+        1312
+      ],
+      "id": "acaf7c1b-99bf-43ba-b79a-de8e186545e1",
+      "name": "Get Music",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/musics/{{ $('Set').first().json.fileId }}.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        1312
+      ],
+      "id": "355344f0-1878-49c9-9208-e1d7e9a6dbd8",
+      "name": "Save Music"
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/TABLE_CREATE/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "nocoDbApiToken",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "where",
+              "value": "=(Id,eq,{{ $('Select Random One').item.json.id || $('Select Random One').item.json.Id }})"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            },
+            {
+              "name": "fields",
+              "value": "Id,Name,Text,Caption,Link,Music,Category,Status,platformID,folderId (from platformID),Name (from platformID),Voice ID (from platformID),speaker_id (from platformID)"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        512
+      ],
+      "id": "f2d814ca-f0d4-48a4-81f0-f5e6049dc581",
+      "name": "Fetch NocoDB Row",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "pexels api"
+        },
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst row = (res.list ?? [])[0];\nif (!row) throw new Error('Create record not found in NocoDB response');\nreturn [{ json: { ...row, id: row.Id ?? row.id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        512
+      ],
+      "id": "a9dce4ae-1bbc-4240-af79-7f48be4e13fc",
+      "name": "Get Content Info"
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        560,
+        1584
+      ],
+      "id": "a8df2770-c637-431a-aada-8664ccf88ae1",
+      "name": "Create Video",
+      "executeOnce": true,
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the voice duration from previous node\nconst voiceDuration = Number($json.stdout);\n\n// Calculate target duration (voice + 2 seconds)\nconst targetDuration = voiceDuration + 2;\n\n// Pass through all necessary data\nreturn {\n  json: {\n    voiceDuration: voiceDuration,\n    targetDuration: targetDuration\n}}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        768
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Calculate Target Duration"
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        1312
+      ],
+      "id": "2c4a1a43-b8c3-4b0d-8a4a-e33032165acf",
+      "name": "Trim Music",
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        1312
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Trim Video",
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Set').first().json.fileId }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Get Content Info').first().json['folderId (from platformID)'][0] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1008,
+        1584
+      ],
+      "id": "e1935a6a-fd1d-4348-8e58-524ab2c32692",
+      "name": "Upload file",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const fileName = $('Get Boi a Chair').first().json.fileName;\nconst targetDuration = $('Calculate Target Duration').first().json.targetDuration;\nconst outputName = fileName.split('/').pop();\nconst outputPath = `/data/videos/output_${outputName}`;\n\nconst command = `docker exec n8n ffmpeg -i /data/videos/${outputName} -t ${targetDuration} -vf scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920 -c:v libx264 -preset fast -crf 18 -c:a copy ${outputPath}`;\n\nreturn [\n  {\n    json: {\n      command: command,\n      fileName: fileName,\n      targetDuration: targetDuration,\n      outputName: outputName,\n      outputPath: outputPath\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        1312
+      ],
+      "id": "56bf397f-498d-4de2-ad88-f270b997ca70",
+      "name": "Trim Vid Command"
+    },
+    {
+      "parameters": {
+        "jsCode": "const videoTrimmed = $('Trim Vid Command').first().json.outputPath;\nconst voiceExtended = $('Extend Voice Command').first().json.voiceOutput;\nconst musicTrimmed = $('Trim Music Command').first().json.musicOutput;\nconst fileId = $('Set').first().json.fileId;\nconst subtitleFile = `/data/subtitles/${fileId}.ass`;\nconst fontsDir = `/data/fonts/`;\nconst fontName = 'DynaPuff';\nconst outputVideo = `/data/output/${fileId}.mp4`;\nconst targetDuration = $('Calculate Target Duration').first().json.targetDuration;\n\nconst subFilter = `subtitles=${subtitleFile}:fontsdir=${fontsDir}:force_style='FontName=${fontName}'`;\n\nconst command = `docker exec n8n sh -c \\\"ffmpeg -y -i '${videoTrimmed}' -i '${voiceExtended}' -i '${musicTrimmed}' -filter_complex \\\\\\\"[1:a]volume=1.0[voice];[2:a]volume=0.07[music];[voice][music]amix=inputs=2:duration=first[audio]\\\\\\\" -vf \\\\\\\"crop=ih*9/16:ih,scale=1080:1920,${subFilter}\\\\\\\" -map 0:v -map '[audio]' -t ${targetDuration} -c:v libx264 -crf 18 -preset veryfast -c:a aac -b:a 256k '${outputVideo}'\\\"`;\n\nreturn [{\n  json: {\n    command,\n    outputVideo,\n    targetDuration,\n    slide_count: 0,\n    bake_mode: 'video_only',\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        1584
+      ],
+      "id": "422d30d8-871a-4de7-af84-7b443fa519c6",
+      "name": "Create Content Command",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const musicInput = $('Save Music').first().json.fileName;\nconst musicOutput = `/data/musics/${$('Set').first().json.fileId}_trimmed.mp3`;\nconst targetDuration = $('Calculate Target Duration').first().json.targetDuration;\nconst fadeStart = targetDuration - 2;\nconst command = `docker exec n8n ffmpeg -y -i \"${musicInput}\" -t ${targetDuration} -af \"afade=t=out:st=${fadeStart}:d=2\" \"${musicOutput}\"`;\n\nreturn [\n  {\n    json: {\n      command,\n      targetDuration,\n      musicOutput\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        1312
+      ],
+      "id": "20c4ea43-dc02-40bb-9679-ff7f0543d676",
+      "name": "Trim Music Command"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Create Content Command').first().json.outputVideo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        1584
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Prepare Output"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Save Subtitles').first().json.fileName }}",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        1040
+      ],
+      "id": "203d18a8-7d33-4272-962f-481502f65567",
+      "name": "Prepare SRT"
+    },
+    {
+      "parameters": {
+        "command": "docker exec n8n sh -c 'rm -f /data/musics/* /data/voices/* /data/subtitles/* /data/output/* /data/videos/* /data/images/*'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        1584
+      ],
+      "id": "db680802-5946-4692-9348-0162043ab416",
+      "name": "Clear Workspace",
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://faster-whisper:9000/asr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1952,
+        512
+      ],
+      "id": "93ba3747-d49c-475c-bfba-d9e08fa61bca",
+      "name": "Faster Whisper ASR",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Header Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Custom Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        1312
+      ],
+      "id": "0d6cd965-f749-4d49-9aa7-fa05313a04f6",
+      "name": "Extend with Silence",
+      "credentials": {
+        "sshPassword": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').item.json.id || $('Get Content Info').item.json.Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Prepare Voice"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1472,
+        512
+      ],
+      "id": "a0896e75-30a9-42db-a044-4444c130c28e",
+      "name": "Update Status1",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').item.json.id || $('Get Content Info').item.json.Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Got Subtitle"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        2608,
+        512
+      ],
+      "id": "8273a5f7-cde4-4778-adee-aed75710b75c",
+      "name": "Update Status2",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').first().json.id || $('Get Content Info').first().json.Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "BG Video Down"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1792,
+        768
+      ],
+      "id": "42e67808-0995-46df-8e03-2ed5ec941301",
+      "name": "Update Status3",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').first().json.id || $('Get Content Info').item.first().Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Subs Done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1472,
+        1040
+      ],
+      "id": "5f9c3d99-ab40-4324-b393-94d01fae91eb",
+      "name": "Update Status4",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').first().json.id || $('Get Content Info').item.first().Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Music Saved"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        768,
+        1312
+      ],
+      "id": "be1b80b2-0436-461a-ba7b-4ce053ed1e8a",
+      "name": "Update Status5",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Get Content Info').first().json.id || $('Get Content Info').first().json.Id }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "Saved Drive"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        1584
+      ],
+      "id": "ba48df71-bf65-4be2-84b9-9c05267fc170",
+      "name": "Update Status6",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get subtitle file and normalize",
+        "height": 224,
+        "width": 1104,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        448
+      ],
+      "id": "28245cc7-8b66-414d-a60d-60e30acf9d56",
+      "name": "Sticky Note36"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/data/voices/{{ $('Set').item.json.fileId }}.wav",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1728,
+        512
+      ],
+      "id": "2ee1db07-5fc0-46cd-8e93-e61832f3eda9",
+      "name": "Read TTS"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7bf64091-f7c0-4889-a309-25a63e9bbb4e",
+              "name": "fileId",
+              "value": "={{ Math.random().toString(36).substring(2, 10) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        512
+      ],
+      "id": "45f8d35d-386a-48bc-9087-db32ef7ee878",
+      "name": "Set"
+    },
+    {
+      "parameters": {
+        "content": "## Create file name and speech with voice",
+        "height": 224,
+        "width": 832,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        432
+      ],
+      "id": "59e03fdf-30ff-4caa-bf4e-de8636450491",
+      "name": "Sticky Note37"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "returnAll": true,
+        "options": {
+          "where": "(Status,neq,Saved Drive)~and(Name,neq,ORNEK DATA)~and(Name,neq,Hatirlatma Datasi)"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        480,
+        224
+      ],
+      "id": "c33a68ba-9501-42c1-9b62-c55a0a026712",
+      "name": "Select Uncooked",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Automated Production starting with normalize the content",
+        "height": 224,
+        "width": 2480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        160
+      ],
+      "id": "a0a8b4e8-fe37-41e5-a711-3b389b2b3d6f",
+      "name": "Sticky Note38"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        224
+      ],
+      "id": "3930e1f8-875d-468b-83fe-3dc2b2298c05",
+      "name": "Select Random One"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a short-form video script writer for vertical content platforms like TikTok, Instagram Reels, and YouTube Shorts.\n\nYou transform raw news input into clean, spoken narration scripts.\n\nYour writing is built for voiceover — not reading. Every sentence should sound natural when spoken aloud.\n\nYou never add information that isn't in the input. You never speculate, editorialize, or pad the script.\n\nYou always follow the formatting and spoken-form conversion rules given in the user message exactly. No exceptions.\n\nYou output only the final script — nothing else."
+            },
+            {
+              "content": "=You are a short-form {{ ({ goodnews_beautynews: 'beauty', goodnews_stylenews: 'fashion and style' })[$('Select Random One').item.json.Category] || 'tech' }} news script generator.\nTurn the input news into a 45–60 second vertical video narration.\nUse only facts from the input. Treat the source as raw information, not a script template. Start with the main news immediately.\nKeep only the essential parts: the main event, key context, why it matters, and the outcome. Remove filler, greetings, host language, branding, repetition, and minor details. Simplify names and concepts when possible. Do not invent, distort, or speculate. Separate every sentence with a single blank line.\nOutput only the narration script. Write in English only. Keep it 110–130 words. No title, labels, bullet points, emojis, hashtags, or CTA.\nStyle: Clear, fast, spoken, and easy to follow. Short, breath-friendly sentences. Keep most sentences under 12 words. Make it sound natural, not like an article.\nStructure: 1 strong hook sentence. 2–3 sentences on what happened. 2–3 sentences on why it matters. 1–2 sentences on the outcome or impact.\nBefore outputting the script, convert ALL of the following to spoken form:\n- Numbers → words (\"4\" → \"four\", \"2025\" → \"twenty twenty-five\")\n- Currency → words-first (\"$4\" → \"four dollars\", \"€10M\" → \"ten million euros\")\n- Percentages → \"X percent\" (\"12%\" → \"twelve percent\")\n- Abbreviations → full words (\"CEO\" → \"C-E-O\", \"U.S.\" → \"the US\")\n- Symbols → words (\"+\" → \"plus\", \"&\" → \"and\", \"#1\" → \"number one\")\n- Ordinals → spoken (\"1st\" → \"first\", \"3rd\" → \"third\")\n- Acronyms meant to be spelled out → hyphenated (\"NASA\" → \"NASA\" is fine; \"API\" → \"A-P-I\")\n- Version numbers & model names → spoken form (\"GPT-4\" → \"G-P-T four\", \n  \"iPhone 16\" → \"iPhone sixteen\", \"llama 3.1\" → \"llama three point one\", \n  \"Windows 11\" → \"Windows eleven\")\n- Decimal numbers → \"X point Y\" (\"3.5\" → \"three point five\")\n- Multipliers → \"X times\" (\"2x\" → \"two times\", \"10x\" → \"ten times\")\n- Dates → spoken (\"May 23\" → \"May twenty-third\", \"2025\" → \"twenty twenty-five\")\n- Times → spoken (\"9 AM\" → \"nine A-M\", \"3:00 PM\" → \"three P-M\")\n\nOutput only raw spoken text. No symbols, digits, abbreviations, or special characters.\n\nINPUT:\n{{ $json[\"Text\"] }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        224
+      ],
+      "id": "70bada9d-3c30-430f-a1fd-923c190c28dc",
+      "name": "GIPPIDY GOO",
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "TABLE_CREATE",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $('Select Random One').item.json.id || $('Select Random One').item.json.Id }}"
+            },
+            {
+              "fieldName": "Text",
+              "fieldValue": "={{ $('GIPPIDY GOO').item.json.output[0].content[0].text }}"
+            },
+            {
+              "fieldName": "Music",
+              "fieldValue": "={{ $('Select Random One2').item.json.id }}"
+            },
+            {
+              "fieldName": "Link",
+              "fieldValue": "={{ $('Select Random One1').item.json.id }}"
+            },
+            {
+              "fieldName": "Caption",
+              "fieldValue": "={{ $('GIGGIDY GOO').item.json.output[0].content[0].text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        2608,
+        224
+      ],
+      "id": "894b7e5e-9144-4732-98bc-5cb7f5ea73da",
+      "name": "Update Content",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "create",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Name (On Drive)",
+              "fieldValue": "={{ $('Set').first().json.fileId }}"
+            },
+            {
+              "fieldName": "Caption",
+              "fieldValue": "={{ $('Get Content Info').first().json.Name }}"
+            },
+            {
+              "fieldName": "Drive Link",
+              "fieldValue": "={{ $('Upload file').item.json.webContentLink.replace('&export=download', '') }}"
+            },
+            {
+              "fieldName": "Title",
+              "fieldValue": "={{ $('Get Content Info').first().json.Name }}"
+            },
+            {
+              "fieldName": "channel",
+              "fieldValue": "={{ $('Get Content Info').first().json['Name (from platformID)'][0] }}"
+            },
+            {
+              "fieldName": "Content",
+              "fieldValue": "={{ $('CAPPIDY GOO').first().json.output[0].content[0].text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        1456,
+        1584
+      ],
+      "id": "82e987b6-e712-4d99-9613-714129fd3c09",
+      "name": "Update Output",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get music and trim to voice length + 2 and set video's duration",
+        "height": 224,
+        "width": 2000,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        1248
+      ],
+      "id": "467014d0-0c3e-42b3-b0ff-2186b097f5fe",
+      "name": "Sticky Note39"
+    },
+    {
+      "parameters": {
+        "content": "## Create video and upload to drive, notify nocodb, and clear the content fragments from server",
+        "height": 224,
+        "width": 2048,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        1520
+      ],
+      "id": "e6a40200-471a-4510-8e81-075cdf2029c1",
+      "name": "Sticky Note43"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "DRIVE_FOLDER_EXAMPLE",
+            "mode": "list",
+            "cachedResultName": "mc_videos",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/DRIVE_FOLDER_EXAMPLE"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1952,
+        224
+      ],
+      "id": "ccbf5490-c59a-4fed-8f01-7ae87da9a338",
+      "name": "Random Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "DRIVE_FOLDER_EXAMPLE",
+            "mode": "list",
+            "cachedResultName": "musics",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/DRIVE_FOLDER_EXAMPLE"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2288,
+        224
+      ],
+      "id": "0bacdf2e-0314-4b2f-a6ae-07be2bd3b28c",
+      "name": "Random Music",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        224
+      ],
+      "id": "51803e0f-372f-4743-b41f-c8913f66d367",
+      "name": "Select Random One1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        224
+      ],
+      "id": "cf3e3b7e-18c3-4aa3-8caf-b0ad7ceb16d4",
+      "name": "Select Random One2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const voiceInput = $('Save TTS').first().json.fileName;\nconst fileId = $('Set').first().json.fileId;\nconst voiceOutput = `/data/voices/${fileId}_extended.wav`;\nconst targetDuration = $('Calculate Target Duration').first().json.targetDuration;\nconst command = `docker exec n8n ffmpeg -y -i \"${voiceInput}\" -f lavfi -t 2 -i anullsrc=channel_layout=mono:sample_rate=22050 -filter_complex \"[0:a][1:a]concat=n=2:v=0:a=1\" \"${voiceOutput}\"`;\nreturn [\n  {\n    json: {\n      command,\n      voiceInput,\n      voiceOutput,\n      targetDuration\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        1312
+      ],
+      "id": "62d80be8-5c37-4443-9430-122083ba9a51",
+      "name": "Extend Voice Command"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Caption for IG/TikTok/Shorts.\n\n2–3 lines, strictly ≤100 chars, ≤10 words/line.\nHook first. Summarize news.\nSimple tone. No emoji/hashtags/CTA.\nNo copying.\n\nINPUT:\n{{ $('GIPPIDY GOO').item.json.output[0].content[0].text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "71c73b7b-6e77-4878-8489-df424659bb9f",
+      "name": "GIGGIDY GOO",
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "segments",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        512
+      ],
+      "id": "57b2101f-2245-41e9-ab91-90c2bf15d28f",
+      "name": "Segment to Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://piper:5500/tts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $('Get Content Info').item.json.Text }}"
+            },
+            {
+              "name": "model",
+              "value": "={{ $('Get Content Info').item.json['Voice ID (from platformID)'][0] }}"
+            },
+            {
+              "name": "speaker_id",
+              "value": "={{ $('Get Content Info').item.json['speaker_id (from platformID)'][0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1136,
+        512
+      ],
+      "id": "ff46cb1d-6984-4fb4-8113-83d0f1571c0a",
+      "name": "Get TTS",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Custom Auth account"
+        },
+        "httpHeaderAuth": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        224
+      ],
+      "id": "600acba5-c6d7-461a-90df-e73c85cf19ea",
+      "name": "Content Baking"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a social media copywriter specializing in Instagram captions for news content. \nYour captions are punchy, conversational, and engaging — written for an audience that \nfollows industry news closely. You use relevant emojis sparingly but effectively, \ninclude 3–5 hashtags at the end, and keep the caption under 150 words. \nYou lead with a hook that grabs attention in the first line. \nNever use corporate language — keep it real and direct."
+            },
+            {
+              "content": "=Turn the following news article into an Instagram caption.\n\nChannel : {{ $('Select Uncooked').item.json['Name (from platformID)'][0] }}\n\nRules:\n- First line = scroll-stopping hook (bold statement or question, max 125 characters)\n- 2–3 lines of context in plain, casual language suited to the {{ $('Select Uncooked').item.json['Name (from platformID)'][0] }} audience\n- One line that invites audience reaction (optional, skip if topic is sensitive)\n- 3–5 relevant hashtags matching the {{ $('Select Uncooked').item.json['Name (from platformID)'][0] }} niche\n- Max 150 words\n- Tone: informative but conversational\n\nArticle:\n{{ $('Select Uncooked').item.json.Text }}\n\nReturn only the caption. No explanations, no labels, no extra text."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        224
+      ],
+      "id": "de5802ab-56e3-4d67-9c80-48d2f642e2ce",
+      "name": "CAPPIDY GOO",
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => ({\n  json: { ...item.json, id: item.json.id ?? item.json.Id },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        224
+      ],
+      "id": "8dbfc3aa-b34e-4d54-90e8-90710da76b4b",
+      "name": "Normalize Uncooked Rows"
+    },
+    {
+      "parameters": {
+        "jsCode": "const asr = { ...$json };\n\nfunction collectText() {\n  const parts = [];\n  try {\n    const info = $('Get Content Info').first().json;\n    parts.push(String(info.Name || ''), String(info.Text || ''), String(info.Caption || ''));\n  } catch (e) {}\n  try {\n    const row = $('Select Random One').first().json;\n    parts.push(String(row.Name || ''), String(row.Text || ''));\n  } catch (e) {}\n  return parts.join(' \\n ');\n}\n\nfunction extractEntities(blob) {\n  const entities = new Set();\n  const re = /\\b([A-Z][a-zA-Z0-9'.-]*(?:\\s+[A-Z][a-zA-Z0-9'.-]*)+)\\b/g;\n  let m;\n  while ((m = re.exec(blob)) !== null) {\n    const e = m[1].trim();\n    if (e.length >= 3) entities.add(e);\n  }\n  try {\n    const name = String($('Get Content Info').first().json.Name || '');\n    for (const w of name.split(/[^a-zA-Z0-9'-]+/)) {\n      if (w.length >= 4 && /^[A-Z]/.test(w)) entities.add(w);\n    }\n  } catch (e) {}\n  return [...entities];\n}\n\nfunction editDistance(a, b) {\n  a = a.toLowerCase();\n  b = b.toLowerCase();\n  if (a === b) return 0;\n  const al = a.length;\n  const bl = b.length;\n  if (Math.abs(al - bl) > 2) return 99;\n  const dp = Array.from({ length: al + 1 }, () => new Array(bl + 1).fill(0));\n  for (let i = 0; i <= al; i++) dp[i][0] = i;\n  for (let j = 0; j <= bl; j++) dp[0][j] = j;\n  for (let i = 1; i <= al; i++) {\n    for (let j = 1; j <= bl; j++) {\n      const cost = a[i - 1] === b[j - 1] ? 0 : 1;\n      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);\n    }\n  }\n  return dp[al][bl];\n}\n\nfunction correctToken(token, entities) {\n  const clean = String(token || '');\n  if (!clean || clean.length < 3) return clean;\n  const lower = clean.toLowerCase();\n  let best = null;\n  let bestDist = 99;\n  for (const ent of entities) {\n    const parts = ent.split(/\\s+/);\n    for (const part of parts) {\n      if (part.length < 3) continue;\n      const d = editDistance(lower, part);\n      const maxD = part.length >= 6 ? 2 : 1;\n      if (d > 0 && d <= maxD && d < bestDist) {\n        bestDist = d;\n        best = part;\n      }\n    }\n  }\n  if (!best) return clean;\n  if (clean === clean.toUpperCase()) return best.toUpperCase();\n  if (clean[0] === clean[0].toUpperCase()) {\n    return best[0].toUpperCase() + best.slice(1);\n  }\n  return best.toLowerCase();\n}\n\nfunction correctText(text, entities) {\n  let out = String(text || '');\n  for (const ent of entities) {\n    if (!ent.includes(' ')) continue;\n    const parts = ent.split(/\\s+/);\n    const words = out.split(/(\\s+)/);\n    for (let i = 0; i < words.length; i++) {\n      if (/^\\s+$/.test(words[i])) continue;\n      const window = [];\n      let j = i;\n      while (window.length < parts.length && j < words.length) {\n        if (!/^\\s+$/.test(words[j])) window.push({ idx: j, w: words[j] });\n        j++;\n      }\n      if (window.length !== parts.length) continue;\n      let ok = true;\n      for (let k = 0; k < parts.length; k++) {\n        const maxD = parts[k].length >= 6 ? 2 : 1;\n        if (editDistance(window[k].w, parts[k]) > maxD) {\n          ok = false;\n          break;\n        }\n      }\n      if (ok) {\n        for (let k = 0; k < parts.length; k++) words[window[k].idx] = parts[k];\n      }\n    }\n    out = words.join('');\n  }\n  out = out.replace(/[A-Za-z][A-Za-z'-]*/g, (tok) => correctToken(tok, entities));\n  return out;\n}\n\nconst blob = collectText();\nconst entities = extractEntities(blob);\n\n\nfunction fixGamephile(text) {\n  return String(text || '').replace(/\\bGamephile\\b/gi, 'Game File').replace(/\\bgamephile\\b/gi, 'Game File');\n}\n\nlet segments = (asr.segments || []).map((seg) => {\n  let text = correctText(seg.text || '', entities);\n  const words = Array.isArray(seg.words)\n    ? seg.words.map((w) => {\n        const word = correctToken(w.word || w.text || '', entities);\n        return { ...w, word };\n      })\n    : seg.words;\n  return { ...seg, text, words };\n});\n\n// Whisper sometimes splits spoken \"2026\" into \"2020\" + \"6\", including\n// across segment boundaries. Repair only the known Taiwan drone-plan context.\nconst isTaiwanDronePlan = /Taiwan/i.test(blob)\n  && /drone/i.test(blob)\n  && /defen[cs]e|military/i.test(blob);\nif (isTaiwanDronePlan) {\n  const cleanWord = (value) => String(value || '').trim().replace(/[^0-9A-Za-z']/g, '');\n\n  segments = segments.map((seg) => {\n    const sourceWords = Array.isArray(seg.words) ? seg.words : [];\n    const fixedWords = [];\n    for (let i = 0; i < sourceWords.length; i++) {\n      const current = sourceWords[i];\n      const next = sourceWords[i + 1];\n      if (cleanWord(current.word) === '2020' && cleanWord(next?.word) === '6') {\n        fixedWords.push({ ...current, word: ' 2026', end: next.end });\n        i++;\n        continue;\n      }\n      if (\n        /^budge$/i.test(cleanWord(current.word))\n        && /^it$/i.test(cleanWord(next?.word))\n        && /^would$/i.test(cleanWord(sourceWords[i + 2]?.word))\n      ) {\n        fixedWords.push({ ...current, word: ' budget' });\n        i++;\n        continue;\n      }\n      fixedWords.push(current);\n    }\n    const fixedText = String(seg.text || '')\n      .replace(/\\b2020\\s*,?\\s*6\\b/g, '2026')\n      .replace(/\\bthe\\s+budge\\s*,?\\s*it\\s+would\\b/gi, 'the budget would');\n    return { ...seg, text: fixedText, words: fixedWords };\n  });\n\n  for (let i = 0; i + 1 < segments.length; i++) {\n    const current = segments[i];\n    const next = segments[i + 1];\n    if (\n      /From\\s+January.*March.*2020\\.?\\s*$/i.test(String(current.text || ''))\n      && /^\\s*6\\.?(?:\\s|$)/.test(String(next.text || ''))\n      && cleanWord(current.words?.[current.words.length - 1]?.word) === '2020'\n      && cleanWord(next.words?.[0]?.word) === '6'\n    ) {\n      const last = current.words[current.words.length - 1];\n      current.words[current.words.length - 1] = { ...last, word: ' 2026.' };\n      current.text = String(current.text).replace(/2020\\.?\\s*$/, '2026.');\n      next.words = next.words.slice(1);\n      next.text = String(next.text).replace(/^\\s*6\\.?(?:\\s|$)/, ' ');\n    }\n  }\n}\n\nconst isMercedesVleStory = /Mercedes-Benz\\s+VLE|V-L-E|electric limousine/i.test(blob);\nif (isMercedesVleStory) {\n  const cleanVleWord = (value) => String(value || '')\n    .trim()\n    .replace(/[^A-Za-z0-9']/g, '');\n  segments = segments.map((seg) => {\n    let words = Array.isArray(seg.words)\n      ? seg.words.map((word, index, source) => {\n          const raw = String(word.word || '');\n          const clean = cleanVleWord(raw);\n          const previous = cleanVleWord(source[index - 1]?.word);\n          const next = cleanVleWord(source[index + 1]?.word);\n          if (/^Mercedes['’]$/i.test(raw.trim()) && /^(unveiled|showed|says)$/i.test(next)) {\n            return { ...word, word: ' Mercedes' };\n          }\n          if (/^(Veli|Vueli|VA)$/i.test(clean)) return { ...word, word: ' VLE' };\n          if (/^(4MT|4MATAC|MTC|4MCC)$/i.test(clean)) return { ...word, word: ' 4MATIC' };\n          if (/^4$/i.test(clean) && /^in$/i.test(next) && /^2C$/i.test(cleanVleWord(source[index + 2]?.word))) {\n            return { ...word, word: ' 4MATIC' };\n          }\n          if (/^in$/i.test(clean) && /^4$/i.test(previous) && /^2C$/i.test(next)) {\n            return { ...word, word: '' };\n          }\n          if (/^2C$/i.test(clean) && (/^in$/i.test(previous) || /^4MATIC$/i.test(previous))) {\n            return { ...word, word: '' };\n          }\n          if (/^404MATAC$/i.test(clean)) return { ...word, word: ' VLE 400 4MATIC' };\n          if (/^404$/i.test(clean) && /^(MTC|4MATAC|4MATIC|MATIC)$/i.test(next)) {\n            return { ...word, word: ' 400' };\n          }\n          if (/^300$/i.test(clean) && /^kWh$/i.test(next) && /charg/i.test(cleanVleWord(source[index + 2]?.word) + cleanVleWord(source[index + 3]?.word))) {\n            return { ...word, word: ' 300' };\n          }\n          if (/^kWh$/i.test(clean) && /charg/i.test(next + cleanVleWord(source[index + 2]?.word))) {\n            return { ...word, word: ' kW' };\n          }\n          if (/^416hp$/i.test(clean)) return { ...word, word: ' 416 hp' };\n          if (/^-?(wheel|row)$/i.test(raw.trim())) {\n            return { ...word, word: ` ${clean.toLowerCase()}` };\n          }\n          if (/^The$/i.test(clean) && /^(unveiled|reach)$/i.test(previous)) {\n            return { ...word, word: ' the' };\n          }\n          return word;\n        })\n      : seg.words;\n\n    let text = String(seg.text || '')\n      .replace(/\\b(?:Veli|Vueli|VA)\\b/gi, 'VLE')\n      .replace(/\\b(?:4MT|4MATAC|MTC)\\b/gi, '4MATIC')\n      .replace(/\\b404MATAC\\b/gi, 'VLE 400 4MATIC')\n      .replace(/\\bVLE\\s*404\\b/gi, 'VLE 400')\n      .replace(/\\b404\\s*(?:MTC|4MATAC|4MATIC)\\b/gi, '400 4MATIC')\n      .replace(/\\b4\\s+in\\s+2C\\b/gi, '4MATIC')\n      .replace(/\\b4\\s+in\\s+2\\s*C\\b/gi, '4MATIC')\n      .replace(/\\b4MCC\\b/gi, '4MATIC')\n      .replace(/\\b300\\s*kWh(?=\\s+charg)/gi, '300 kW')\n      .replace(/\\b416hp\\b/gi, '416 hp')\n      .replace(/\\bMercedes['’]\\s+(?=unveiled|showed|says)/gi, 'Mercedes ')\n      .replace(/\\bthey(?=\\s+(?:VLE|EPA|wheel|U\\.?S\\.?|US|United States)\\b)/gi, 'the')\n      .replace(/\\bstates(?=\\s+up\\s+to\\s+eight\\b)/gi, 'seats')\n      .replace(/\\bsecond-row\\s+states\\b/gi, 'second-row seats')\n      .replace(/^\\s*The\\s+support\\b/i, ' They support')\n      .replace(\n        /^\\s*Their\\s+VA\\s+300\\s+four-wheel\\s+drive\\s+and\\s+VA\\s+400\\s+four-emits/i,\n        ' VLE 300 front-wheel drive and VLE 400 4MATIC'\n      );\n\n    if (Array.isArray(words) && words.length) {\n      text = words\n        .map((word) => String(word.word || '').trim())\n        .filter(Boolean)\n        .join(' ')\n        .replace(/\\s+([,.!?])/g, '$1')\n        .replace(/\\s+-\\s*/g, ' ');\n    }\n    return { ...seg, text, words };\n  });\n}\n\nreturn {\n  json: {\n    ...asr,\n    segments,\n    asr_entities_used: entities,\n    asr_corrected: true,\n  },\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        512
+      ],
+      "id": "e71b5b19-70a5-4dae-a376-cf7d0d3cf0fc",
+      "name": "Correct ASR Names"
+    },
+    {
+      "parameters": {
+        "jsCode": "const CATEGORY_CONFIG = {\"schema_version\":1,\"default_category_id\":\"goodnews_technews\",\"categories\":{\"goodnews_gamenews\":{\"vertical\":\"game\",\"platform_name\":\"goodnews_gamenews\",\"legacy_aliases\":[\"goodnews_game\"],\"drive\":{\"qa_folder_id\":\"DRIVE_FOLDER_EXAMPLE\"},\"fallback\":{\"pad_query\":\"video game news\",\"ultimate_query\":\"game screenshot\"}},\"goodnews_technews\":{\"vertical\":\"tech\",\"platform_name\":\"goodnews_technews\",\"legacy_aliases\":[\"goodnews_tech\"],\"drive\":{\"qa_folder_id\":\"DRIVE_FOLDER_EXAMPLE\"},\"fallback\":{\"pad_query\":\"technology news\",\"ultimate_query\":\"tech product\"}},\"goodnews_beautynews\":{\"vertical\":\"beauty\",\"platform_name\":\"goodnews_beautynews\",\"legacy_aliases\":[\"goodnews_beauty\"],\"drive\":{\"qa_folder_id\":\"\"},\"fallback\":{\"pad_query\":\"cosmetics products flat lay\",\"ultimate_query\":\"skincare bottles vanity table\"}},\"goodnews_stylenews\":{\"vertical\":\"style\",\"platform_name\":\"goodnews_stylenews\",\"legacy_aliases\":[\"goodnews_style\"],\"drive\":{\"qa_folder_id\":\"\"},\"fallback\":{\"pad_query\":\"fashion runway show\",\"ultimate_query\":\"clothing rack boutique\"}}}};\n\nfunction resolveCategory(raw) {\n  const input = String(raw || '').trim();\n  const def = CATEGORY_CONFIG.default_category_id || 'goodnews_technews';\n  if (!input) {\n    const c = CATEGORY_CONFIG.categories[def];\n    return {\n      category_id: def,\n      category_raw: '',\n      vertical: c?.vertical || 'tech',\n      qa_folder_id: c?.drive?.qa_folder_id || '',\n      platform_name: c?.platform_name || def,\n      fallback_pad_query: c?.fallback?.pad_query || 'technology news',\n      fallback_ultimate_query: c?.fallback?.ultimate_query || 'tech product',\n    };\n  }\n  const lower = input.toLowerCase();\n  for (const [id, cat] of Object.entries(CATEGORY_CONFIG.categories || {})) {\n    if (lower === id.toLowerCase()) {\n      return {\n        category_id: id,\n        category_raw: input,\n        vertical: cat.vertical || 'tech',\n        qa_folder_id: cat.drive?.qa_folder_id || '',\n        platform_name: cat.platform_name || id,\n        fallback_pad_query: cat.fallback?.pad_query || 'technology news',\n        fallback_ultimate_query: cat.fallback?.ultimate_query || 'tech product',\n      };\n    }\n    for (const alias of cat.legacy_aliases || []) {\n      if (lower === String(alias).toLowerCase()) {\n        return {\n          category_id: id,\n          category_raw: input,\n          vertical: cat.vertical || 'tech',\n          qa_folder_id: cat.drive?.qa_folder_id || '',\n          platform_name: cat.platform_name || id,\n          fallback_pad_query: cat.fallback?.pad_query || 'technology news',\n          fallback_ultimate_query: cat.fallback?.ultimate_query || 'tech product',\n        };\n      }\n    }\n  }\n  const c = CATEGORY_CONFIG.categories[def];\n  return {\n    category_id: def,\n    category_raw: input,\n    vertical: c?.vertical || 'tech',\n    qa_folder_id: c?.drive?.qa_folder_id || '',\n    platform_name: c?.platform_name || def,\n    fallback_pad_query: c?.fallback?.pad_query || 'technology news',\n    fallback_ultimate_query: c?.fallback?.ultimate_query || 'tech product',\n  };\n}\n\nconst info = $('Get Content Info').first().json;\nconst resolved = resolveCategory(info.Category);\nreturn [{ json: { ...info, ...resolved } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        512
+      ],
+      "id": "e89187d7-cc0c-4a11-ad62-84490ba5cbb3",
+      "name": "Resolve Category"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare ASR Audit Rows\r\n// Emits NocoDB rows for known Whisper mishears so we can expand Correct ASR Names later.\r\nconst ALIASES = [\r\n  { heard: 'Roberto Desurbi', corrected: 'Roberto De Zerbi' },\r\n  { heard: 'Roberto Deserba', corrected: 'Roberto De Zerbi' },\r\n  { heard: 'Desurbi', corrected: 'De Zerbi' },\r\n  { heard: 'Deserba', corrected: 'De Zerbi' },\r\n  { heard: 'Cody Gacopo', corrected: 'Cody Gakpo' },\r\n  { heard: 'Cody Gacbo', corrected: 'Cody Gakpo' },\r\n  { heard: 'Gacopo', corrected: 'Gakpo' },\r\n  { heard: 'Ayo Bwadi', corrected: 'Ayyoub Bouaddi' },\r\n  { heard: 'Ayyoub Bwadi', corrected: 'Ayyoub Bouaddi' },\r\n  { heard: 'Bwadi', corrected: 'Bouaddi' },\r\n];\r\n\r\nfunction asrText(nodeName) {\r\n  try {\r\n    const asr = $(nodeName).first().json;\r\n    return (asr.segments || [])\r\n      .map((s) => String(s.text || ''))\r\n      .join(' ')\r\n      .replace(/\\s+/g, ' ')\r\n      .trim();\r\n  } catch (e) {\r\n    return '';\r\n  }\r\n}\r\n\r\nfunction escapeRe(s) {\r\n  return String(s).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\r\n}\r\n\r\nconst rawText = asrText('Faster Whisper ASR');\r\nconst corrText = asrText('Correct ASR Names') || rawText;\r\n\r\nlet title = '';\r\nlet fileId = '';\r\nlet category = '';\r\ntry {\r\n  title = String($('Get Content Info').first().json.Name || '');\r\n} catch (e) {}\r\ntry {\r\n  fileId = String($('Set').first().json.fileId || '');\r\n} catch (e) {}\r\ntry {\r\n  category = String($('Resolve Category').first().json.category_id || '');\r\n} catch (e) {}\r\n\r\nconst hits = [];\r\nfor (const a of ALIASES) {\r\n  const re = new RegExp('\\\\b' + escapeRe(a.heard) + '\\\\b', 'i');\r\n  if (re.test(rawText)) {\r\n    hits.push({\r\n      Title: title,\r\n      FileId: fileId,\r\n      Category: category,\r\n      Heard: a.heard,\r\n      Corrected: a.corrected,\r\n      Status: 'applied',\r\n      RawSnippet: rawText.slice(0, 800),\r\n      CorrectedSnippet: corrText.slice(0, 800),\r\n      Notes: 'auto from Correct ASR Names cook (no images)',\r\n    });\r\n  }\r\n}\r\n\r\nif (!hits.length) {\r\n  return [\r\n    {\r\n      json: {\r\n        Title: title,\r\n        FileId: fileId,\r\n        Category: category,\r\n        Heard: '',\r\n        Corrected: '',\r\n        Status: 'clean',\r\n        RawSnippet: rawText.slice(0, 800),\r\n        CorrectedSnippet: corrText.slice(0, 800),\r\n        Notes: 'no known alias hits this cook (no images)',\r\n      },\r\n    },\r\n  ];\r\n}\r\n\r\nreturn hits.map((h) => ({ json: h }));\r\n"
+      },
+      "id": "0549953f-e664-421e-b73d-d2245c10953e",
+      "name": "Prepare ASR Audit",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1680,
+        1584
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "create",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mbig4l9o3ndo7jt",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Title",
+              "fieldValue": "={{ $json.Title }}"
+            },
+            {
+              "fieldName": "FileId",
+              "fieldValue": "={{ $json.FileId }}"
+            },
+            {
+              "fieldName": "Category",
+              "fieldValue": "={{ $json.Category }}"
+            },
+            {
+              "fieldName": "Heard",
+              "fieldValue": "={{ $json.Heard }}"
+            },
+            {
+              "fieldName": "Corrected",
+              "fieldValue": "={{ $json.Corrected }}"
+            },
+            {
+              "fieldName": "Status",
+              "fieldValue": "={{ $json.Status }}"
+            },
+            {
+              "fieldName": "RawSnippet",
+              "fieldValue": "={{ $json.RawSnippet }}"
+            },
+            {
+              "fieldName": "CorrectedSnippet",
+              "fieldValue": "={{ $json.CorrectedSnippet }}"
+            },
+            {
+              "fieldName": "Notes",
+              "fieldValue": "={{ $json.Notes }}"
+            }
+          ]
+        }
+      },
+      "id": "392e358b-3995-4633-83d7-1051ec2bb27a",
+      "name": "Save ASR Audit",
+      "type": "n8n-nodes-base.nocoDb",
+      "position": [
+        1904,
+        1584
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Steve Jumps": {
+      "main": [
+        [
+          {
+            "node": "Get Boi a Chair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ass": {
+      "main": [
+        [
+          {
+            "node": "Save ass",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Video Res": {
+      "main": [
+        [
+          {
+            "node": "Set Video Res",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save ass": {
+      "main": [
+        [
+          {
+            "node": "Update Status4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Boi a Chair": {
+      "main": [
+        [
+          {
+            "node": "Update Status3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save TTS": {
+      "main": [
+        [
+          {
+            "node": "Update Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Subtitles": {
+      "main": [
+        [
+          {
+            "node": "Update Status2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Subtitle Duration": {
+      "main": [
+        [
+          {
+            "node": "Normalize Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Duration": {
+      "main": [
+        [
+          {
+            "node": "Calculate Target Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Duration": {
+      "main": [
+        [
+          {
+            "node": "Steve Jumps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Music": {
+      "main": [
+        [
+          {
+            "node": "Save Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Prepare Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Target Duration": {
+      "main": [
+        [
+          {
+            "node": "Update Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Music": {
+      "main": [
+        [
+          {
+            "node": "Update Status5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Video Res": {
+      "main": [
+        [
+          {
+            "node": "Prepare SRT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim Video": {
+      "main": [
+        [
+          {
+            "node": "Extend Voice Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim Music": {
+      "main": [
+        [
+          {
+            "node": "Trim Vid Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim Vid Command": {
+      "main": [
+        [
+          {
+            "node": "Trim Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Content Command": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim Music Command": {
+      "main": [
+        [
+          {
+            "node": "Trim Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Update Status6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Output": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare SRT": {
+      "main": [
+        [
+          {
+            "node": "Create Ass",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faster Whisper ASR": {
+      "main": [
+        [
+          {
+            "node": "Correct ASR Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extend with Silence": {
+      "main": [
+        [
+          {
+            "node": "Create Content Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status1": {
+      "main": [
+        [
+          {
+            "node": "Read TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status2": {
+      "main": [
+        [
+          {
+            "node": "Get Subtitle Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status3": {
+      "main": [
+        [
+          {
+            "node": "Check Video Res",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status4": {
+      "main": [
+        [
+          {
+            "node": "Get Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status5": {
+      "main": [
+        [
+          {
+            "node": "Trim Music Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status6": {
+      "main": [
+        [
+          {
+            "node": "Update Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read TTS": {
+      "main": [
+        [
+          {
+            "node": "Faster Whisper ASR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set": {
+      "main": [
+        [
+          {
+            "node": "Get TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Uncooked": {
+      "main": [
+        [
+          {
+            "node": "Normalize Uncooked Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random One": {
+      "main": [
+        [
+          {
+            "node": "GIPPIDY GOO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GIPPIDY GOO": {
+      "main": [
+        [
+          {
+            "node": "GIGGIDY GOO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Content": {
+      "main": [
+        [
+          {
+            "node": "Fetch NocoDB Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Random Video": {
+      "main": [
+        [
+          {
+            "node": "Select Random One1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Random Music": {
+      "main": [
+        [
+          {
+            "node": "Select Random One2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random One1": {
+      "main": [
+        [
+          {
+            "node": "Random Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random One2": {
+      "main": [
+        [
+          {
+            "node": "Update Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extend Voice Command": {
+      "main": [
+        [
+          {
+            "node": "Extend with Silence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GIGGIDY GOO": {
+      "main": [
+        [
+          {
+            "node": "CAPPIDY GOO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segment to Data": {
+      "main": [
+        [
+          {
+            "node": "Save Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get TTS": {
+      "main": [
+        [
+          {
+            "node": "Save TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Baking": {
+      "main": [
+        [
+          {
+            "node": "Select Uncooked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CAPPIDY GOO": {
+      "main": [
+        [
+          {
+            "node": "Random Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Uncooked Rows": {
+      "main": [
+        [
+          {
+            "node": "Select Random One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch NocoDB Row": {
+      "main": [
+        [
+          {
+            "node": "Get Content Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Content Info": {
+      "main": [
+        [
+          {
+            "node": "Resolve Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correct ASR Names": {
+      "main": [
+        [
+          {
+            "node": "Segment to Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Category": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook11": {
+      "main": [
+        [
+          {
+            "node": "Select Uncooked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Output": {
+      "main": [
+        [
+          {
+            "node": "Prepare ASR Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare ASR Audit": {
+      "main": [
+        [
+          {
+            "node": "Save ASR Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save ASR Audit": {
+      "main": [
+        [
+          {
+            "node": "Clear Workspace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Istanbul",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": {
+    "node:Content Baking": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "c27664b0-f951-4153-9882-bdf0583bd4ca",
+  "activeVersionId": null,
+  "versionCounter": 22,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-09-02T09:56:17.828Z",
+      "createdAt": "2026-09-02T09:56:17.828Z",
+      "role": "workflow:owner",
+      "workflowId": "pgPN1jB3JDoENYCs",
+      "projectId": "dV6xS6hUmi3DLRVh",
+      "project": {
+        "updatedAt": "2026-02-07T05:07:05.420Z",
+        "createdAt": "2026-02-07T05:03:35.309Z",
+        "id": "dV6xS6hUmi3DLRVh",
+        "name": "example App <user@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7b0c4321-9de3-49cb-866c-12a2f00e9c82"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version bb5beefa",
+    "description": ""
+  }
+}

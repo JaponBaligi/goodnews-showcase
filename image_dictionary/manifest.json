@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "runtime_root": "/data/image_dictionary",
+  "assets": [
+    {
+      "asset_id": "sample_generic_stadium",
+      "tier": "generic",
+      "category": "sport",
+      "tags": [
+        "stadium",
+        "match",
+        "sample"
+      ],
+      "file": "generic_stadium.png",
+      "local_path": "images/generic_stadium.png",
+      "runtime_path": "/data/image_dictionary/images/generic_stadium.png",
+      "visual_types": [
+        "stadium"
+      ],
+      "identity_keys": []
+    },
+    {
+      "asset_id": "sample_desk_product",
+      "tier": "generic",
+      "category": "tech",
+      "tags": [
+        "product",
+        "desk",
+        "sample"
+      ],
+      "file": "desk_product.png",
+      "local_path": "images/desk_product.png",
+      "runtime_path": "/data/image_dictionary/images/desk_product.png",
+      "visual_types": [
+        "product"
+      ],
+      "identity_keys": [
+        "acme gadgets"
+      ]
+    },
+    {
+      "asset_id": "sample_abstract_logo",
+      "tier": "named",
+      "category": "sport",
+      "tags": [
+        "logo",
+        "club",
+        "sample"
+      ],
+      "file": "abstract_logo_tile.png",
+      "local_path": "images/abstract_logo_tile.png",
+      "runtime_path": "/data/image_dictionary/images/abstract_logo_tile.png",
+      "visual_types": [
+        "logo"
+      ],
+      "identity_keys": [
+        "northwind fc"
+      ]
+    }
+  ],
+  "identity": [
+    {
+      "key": "acme gadgets",
+      "display": "Acme Gadgets",
+      "role": "brand"
+    },
+    {
+      "key": "northwind fc",
+      "display": "Northwind FC",
+      "role": "brand"
+    },
+    {
+      "key": "ada example",
+      "display": "Ada Example",
+      "role": "portrait"
+    }
+  ]
+}

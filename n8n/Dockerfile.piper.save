@@ -1,0 +1,50 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends wget ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -u 10002 piperuser
+
+WORKDIR /app
+
+RUN wget -q https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz \
+ && tar -xzf piper_linux_x86_64.tar.gz \
+ && rm piper_linux_x86_64.tar.gz
+
+RUN mkdir -p /app/voices
+# en_US_lessac-medium (test)
+RUN wget -q -O /app/voices/en_US-lessac-medium.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/medium/en_US-lessac-medium.onnx" \
+ && wget -q -O /app/voices/en_US-lessac-medium.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+
+# en_US-amy-high
+RUN wget -q -O /app/voices/en_US-kathleen-low.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/kathleen/low/en_US-amy-high.onnx" \
+ && wget -q -O /app/voices/en_US-kathleen-low.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/kathleen/low/en_US-amy-high.onnx.json"
+
+# en_GB-alba-high
+RUN wget -q -O /app/voices/en_GB-alba-high.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alba/medium/en_GB-alba-high.onnx" \
+ && wget -q -O /app/voices/en_GB-alba-medium.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alba/medium/en_GB-alba-high.onnx.json"
+
+# en_GB-alan-medium
+RUN wget -q -O /app/voices/en_GB-alan-medium.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx" \
+ && wget -q -O /app/voices/en_GB-alan-medium.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json"
+
+RUN pip install --no-cache-dir fastapi uvicorn pydantic
+
+COPY server_piper.py /app/server_piper.py
+
+RUN chown -R piperuser:piperuser /app
+USER piperuser
+
+EXPOSE 5500
+CMD ["uvicorn", "server_piper:app", "--host", "0.0.0.0", "--port", "5500"]

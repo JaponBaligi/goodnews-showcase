@@ -1,0 +1,119 @@
+{
+  "updatedAt": "2026-08-07T00:55:56.611Z",
+  "createdAt": "2026-06-21T09:58:50.875Z",
+  "id": "gCi0U1rt3oF2YjCs",
+  "name": "NocoDB: Create → Link Platforms",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nocodb-link-platforms",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-platforms",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "nocodb-link-platforms"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Create -> link platformID (M2M via nested links API)\nconst nocodbUrl = 'https://nocodb.example.com';\nconst token = String($env.NOCODB_TOKEN || '').trim();\nif (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\nconst tableCreateId = 'TABLE_CREATE';\nconst tablePlatformsId = 'TABLE_PLATFORMS';\nconst platformLinkFieldId = 'FIELD_PLATFORM_LINK';\nconst headers = { 'xc-token': token, 'Content-Type': 'application/json' };\n\nconst CATEGORY_ALIASES = {\n  goodnews_gamenews: ['goodnews_game'],\n  goodnews_beautynews: ['goodnews_beauty'],\n  goodnews_stylenews: ['goodnews_style'],\n  goodnews_technews: ['goodnews_tech'],\n};\nconst DEFAULT_CATEGORY = 'goodnews_technews';\n\nfunction resolvePlatformName(raw) {\n  const input = String(raw || '').trim();\n  if (!input) return DEFAULT_CATEGORY;\n  const lower = input.toLowerCase();\n  for (const [id, aliases] of Object.entries(CATEGORY_ALIASES)) {\n    if (lower === id.toLowerCase()) return id;\n    for (const alias of aliases) {\n      if (lower === String(alias).toLowerCase()) return id;\n    }\n  }\n  return input;\n}\n\nasync function fetchAll(tableId, fields) {\n  const rows = [];\n  let offset = 0;\n  const limit = 100;\n  while (true) {\n    const res = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `${nocodbUrl}/api/v2/tables/${tableId}/records`,\n      headers: { 'xc-token': token },\n      qs: { fields: fields.join(','), limit, offset },\n    });\n    rows.push(...(res.list ?? []));\n    if (!res.pageInfo?.isLastPage) offset += limit;\n    else break;\n  }\n  return rows;\n}\n\nconst createRows = await fetchAll.call(this, tableCreateId, ['Id', 'Name', 'Category', 'platformID']);\nconst platformRows = await fetchAll.call(this, tablePlatformsId, ['Id', 'Name']);\nconst platformMap = new Map(platformRows.map((r) => [r.Name, r.Id]));\nconst toUpdate = createRows.filter((r) => {\n  const hasPlatform = Array.isArray(r.platformID) ? r.platformID.length > 0 : !!r.platformID;\n  return r.Category && !hasPlatform;\n});\nif (!toUpdate.length) {\n  return [{\n    json: {\n      ok: true,\n      message: '⚠️ No records to update — all already have platformID or no Category.',\n    },\n  }];\n}\n\nlet skipped = 0;\nlet updated = 0;\nconst errors = [];\nfor (const record of toUpdate) {\n  const platformName = resolvePlatformName(record.Category);\n  const platformId = platformMap.get(platformName);\n  if (!platformId) {\n    skipped++;\n    continue;\n  }\n  try {\n    await this.helpers.httpRequest({\n      method: 'POST',\n      url: `${nocodbUrl}/api/v2/tables/${tableCreateId}/links/${platformLinkFieldId}/records/${record.Id}`,\n      headers,\n      body: [platformId],\n    });\n    updated++;\n  } catch (e) {\n    errors.push({ id: record.Id, err: String(e.message || e).slice(0, 120) });\n  }\n}\nreturn [{\n  json: {\n    ok: true,\n    message: `✅ Done! ${updated} records updated. ${skipped} skipped (no matching platform).${errors.length ? ' errors=' + errors.length : ''}`,\n    errors: errors.slice(0, 5),\n  },\n}];\n"
+      },
+      "id": "code-platforms",
+      "name": "Link Platforms",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { message: $json.message } }}",
+        "options": {}
+      },
+      "id": "respond-platforms",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Link Platforms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Platforms": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "4f669635-f78f-4bd6-b2be-aa48b3755066",
+  "activeVersionId": null,
+  "versionCounter": 43,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-06-21T09:58:50.875Z",
+      "createdAt": "2026-06-21T09:58:50.875Z",
+      "role": "workflow:owner",
+      "workflowId": "gCi0U1rt3oF2YjCs",
+      "projectId": "dV6xS6hUmi3DLRVh",
+      "project": {
+        "updatedAt": "2026-02-07T05:07:05.420Z",
+        "createdAt": "2026-02-07T05:03:35.309Z",
+        "id": "dV6xS6hUmi3DLRVh",
+        "name": "example App <user@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7b0c4321-9de3-49cb-866c-12a2f00e9c82"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

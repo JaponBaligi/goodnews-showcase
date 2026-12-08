@@ -1,0 +1,4787 @@
+{
+  "updatedAt": "2026-09-19T17:01:15.012Z",
+  "createdAt": "2026-04-02T21:11:44.771Z",
+  "id": "0nL0hLE2tsfFJ82J",
+  "name": "Content Approval",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json['Name (On Drive)'] }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "DRIVE_FOLDER_EXAMPLE",
+            "mode": "list",
+            "cachedResultName": "goodnews_game",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/DRIVE_FOLDER_EXAMPLE"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1584,
+        -1648
+      ],
+      "id": "38d20390-c190-4002-92b8-0418fca5223d",
+      "name": "Goodnews Game",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "my-videos",
+        "fileName": "={{ $json.name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        -1648
+      ],
+      "id": "a9d7cd64-2189-4fe2-8a74-7a0b6e4dd36d",
+      "name": "Upload a file",
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Auto Post - GOODNEWS_GAMENEWS\nDaily 13:00. S3 preview upload then YT + IG. No approval wait.",
+        "height": 992,
+        "width": 2656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        -2032
+      ],
+      "id": "730768fc-5efb-4087-94e0-b60b780696a2",
+      "name": "Sticky Note39"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1408,
+        -1648
+      ],
+      "id": "70558869-9871-49c5-a836-bb9464a42882",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Video Suggestion Preview for Goodnews Game: https://preview.example.com/?video={{ $('Select Random One').item.json['Name (On Drive)'] }}.mp4",
+        "additionalFields": {
+          "disable_web_page_preview": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1040,
+        -1648
+      ],
+      "id": "f90acf6d-5352-4745-b94e-48729bf4d7c8",
+      "name": "Send a text message",
+      "webhookId": "0da87fdd-b148-4818-9dec-b52a71ac9cc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "1448568675",
+        "message": "Should i post it on Goodnews Game?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ Fine shytttt, fire fire 🔥🔥",
+            "disapproveLabel": "❌ This is ass, gimme another"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        -1648
+      ],
+      "id": "a68b7621-f926-4d54-ab07-09b3c2efc142",
+      "name": "Send message and wait for response",
+      "webhookId": "f4ba80ac-cbe3-4356-aaa7-3a73cc9f0938",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "65f874a9-3423-4cbe-a134-be7162b00201",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -688,
+        -1648
+      ],
+      "id": "df45ce42-60ab-4509-9445-aa05f4b60f6e",
+      "name": "If",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Game').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "deletePermanently": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -688,
+        -1504
+      ],
+      "id": "01fa709e-5eaf-4e91-8895-979ca205863e",
+      "name": "Delete a file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "reels",
+        "node": "17841444913801314",
+        "graphApiVersion": "v25.0",
+        "videoUrl": "=https://drive.google.com/uc?export=download&id={{ $('Download file').item.json.id }}",
+        "caption": "={{ $('Select Random One').item.json.Content }}",
+        "additionalFields": {
+          "altText": "={{ String($('Select Random One').item.json['Alt Text'] || '').trim().slice(0, 1000) }}"
+        }
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -1872
+      ],
+      "id": "ddacc478-edf4-46b0-855f-42a2be1cc4e3",
+      "name": "Publish",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "instagramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Goodnews Game"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1744,
+        -1648
+      ],
+      "id": "58ddf59b-ce62-4c6e-bdd4-c37860720185",
+      "name": "Select Random One"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Game').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -320,
+        -1872
+      ],
+      "id": "60e614af-30db-42ef-b0de-b059dff27fdf",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "my-videos",
+        "fileName": "={{ $json.name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -624
+      ],
+      "id": "24300ee8-f310-40ad-b649-a3140d177870",
+      "name": "Upload a file1",
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Auto Post - GOODNEWS_TECHNEWS\nDaily 13:00. S3 preview upload then YT + IG. No approval wait.",
+        "height": 976,
+        "width": 2656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        -1008
+      ],
+      "id": "86ba8c55-9b63-42c4-af5e-4b8fd6c1db19",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1440,
+        -624
+      ],
+      "id": "60f00001-0436-4895-91e5-24daca6db745",
+      "name": "Download file3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Video Suggestion Preview for Goodnews Tech: https://preview.example.com/?video={{ $('Select Random One1').item.json['Name (On Drive)'] }}.mp4",
+        "additionalFields": {
+          "disable_web_page_preview": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1136,
+        -624
+      ],
+      "id": "c90a99a4-261d-49dc-807d-7775a3a31fab",
+      "name": "Send a text message1",
+      "webhookId": "0da87fdd-b148-4818-9dec-b52a71ac9cc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "1448568675",
+        "message": "Should i post it on Goodnews Tech?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ Fine shytttt, fire fire 🔥🔥",
+            "disapproveLabel": "❌ This is ass, gimme another"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -976,
+        -624
+      ],
+      "id": "964c7db5-22b3-4176-ad30-2d80c2c1fb6e",
+      "name": "Send message and wait for response1",
+      "webhookId": "f4ba80ac-cbe3-4356-aaa7-3a73cc9f0938",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "65f874a9-3423-4cbe-a134-be7162b00201",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -848,
+        -624
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "If1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download file3').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "deletePermanently": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -848,
+        -480
+      ],
+      "id": "2ef4e4c9-e6b8-4695-a1ff-272d5956cf8a",
+      "name": "Delete a file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "reels",
+        "node": "17841442160268350",
+        "graphApiVersion": "v25.0",
+        "videoUrl": "=https://drive.google.com/uc?export=download&id={{ $('Download file3').item.json.id }}",
+        "caption": "={{ $('Select Random One1').item.json.Content }}",
+        "additionalFields": {
+          "altText": "={{ String($('Select Random One1').item.json['Alt Text'] || '').trim().slice(0, 1000) }}"
+        }
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -864
+      ],
+      "id": "cc1ef73c-6616-40c7-82af-1a6af32b52be",
+      "name": "Publish1",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "instagramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Goodnews Tech"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Select Random One1').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "20",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $('Select Random One1').item.json.Caption }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "tags": "={{ String($('Select Random One1').item.json['Alt Text'] || '').split(/[,;|\\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 15).join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -864
+      ],
+      "id": "83fb876e-1a2b-4e1d-a5b4-7dc196f44788",
+      "name": "Upload a video1",
+      "retryOnFail": true,
+      "notesInFlow": false,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "GoodnewsTechYT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1744,
+        -624
+      ],
+      "id": "defbf135-9f4a-4080-9203-1dc66f2e49fc",
+      "name": "Select Random One1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Tech').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -528,
+        -864
+      ],
+      "id": "5968f772-663e-4bdf-a37a-ed9842614c99",
+      "name": "Download file4",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json['Name (On Drive)'] }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "DRIVE_FOLDER_EXAMPLE",
+            "mode": "list",
+            "cachedResultName": "goodnews_tech",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/DRIVE_FOLDER_EXAMPLE"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1600,
+        -624
+      ],
+      "id": "e4df5469-32ff-4bba-9424-05c5ee2d0fd2",
+      "name": "Goodnews Tech",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "my-videos",
+        "fileName": "={{ $json.name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        400
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Upload a file2",
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Auto Post - GOODNEWS_SPORTNEWS (DISABLED)\nSport channel cancelled. Chain disabled and detached from the schedule.",
+        "height": 1056,
+        "width": 2656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        16
+      ],
+      "id": "369b259c-2c2f-494f-a921-e57f7f84ac11",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1456,
+        400
+      ],
+      "id": "254636b6-6c08-4f39-9d77-9e1226bdbab1",
+      "name": "Download file6",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Video Suggestion Preview for Goodnews Sport: https://preview.example.com/?video={{ $('Select Random One2').item.json['Name (On Drive)'] }}.mp4",
+        "additionalFields": {
+          "disable_web_page_preview": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1152,
+        400
+      ],
+      "id": "759dab36-df18-4ed3-8dd4-0b554dad681a",
+      "name": "Send a text message2",
+      "webhookId": "0da87fdd-b148-4818-9dec-b52a71ac9cc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "1448568675",
+        "message": "Should i post it on Goodnews Sport?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ Fine shytttt, fire fire 🔥🔥",
+            "disapproveLabel": "❌ This is ass, gimme another"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        400
+      ],
+      "id": "fab911fc-8b93-42a7-9eb1-fb68bdbab70a",
+      "name": "Send message and wait for response2",
+      "webhookId": "f4ba80ac-cbe3-4356-aaa7-3a73cc9f0938",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "65f874a9-3423-4cbe-a134-be7162b00201",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -848,
+        400
+      ],
+      "id": "a9dca862-af38-4128-bed8-1b6b3974f9d4",
+      "name": "If2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download file6').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "deletePermanently": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -848,
+        544
+      ],
+      "id": "42b4bebf-e2bf-4506-8091-60a16d4bbbac",
+      "name": "Delete a file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "reels",
+        "node": "17841443975427367",
+        "graphApiVersion": "v25.0",
+        "videoUrl": "=https://drive.google.com/uc?export=download&id={{ $('Download file6').item.json.id }}",
+        "caption": "={{ $('Select Random One2').item.json.Content }}",
+        "additionalFields": {
+          "altText": "={{ String($('Select Random One2').item.json['Alt Text'] || '').trim().slice(0, 1000) }}"
+        }
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        256
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Publish2",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "instagramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Goodnews Sport"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Select Random One2').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "20",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $('Select Random One2').item.json.Caption }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "tags": "={{ String($('Select Random One2').item.json['Alt Text'] || '').split(/[,;|\\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 15).join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        256
+      ],
+      "id": "c69c4a81-df92-488e-8924-491939e28c18",
+      "name": "Upload a video2",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "GoodnewsSportYT"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        400
+      ],
+      "id": "4e56f185-9e26-49ef-8064-6f371f4ae203",
+      "name": "Select Random One2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Sport').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        256
+      ],
+      "id": "6857b15b-3e7e-4b37-a090-c044c77725de",
+      "name": "Download file7",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json['Name (On Drive)'] }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "DRIVE_FOLDER_EXAMPLE",
+            "mode": "list",
+            "cachedResultName": "goodnews_sport",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/DRIVE_FOLDER_EXAMPLE"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1616,
+        400
+      ],
+      "id": "d2e7516c-c809-4941-a90a-f40f034ae6fd",
+      "name": "Goodnews Sport",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3696,
+        -608
+      ],
+      "id": "71308837-4a2b-4f22-9b7e-166a32006b88",
+      "name": "Telegram Trigger",
+      "webhookId": "d997c3d2-63b5-491f-97fa-919b34a20bb3",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "waaa waaa waaa im not letting you digga",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3408,
+        -320
+      ],
+      "id": "c6db0c37-46ab-4dd5-b5a6-4d6e272573db",
+      "name": "Send a text message3",
+      "webhookId": "04ed0e05-bc06-47da-8af0-937b9f0089f2",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Schedule\nFires 3x daily: 13:00, 13:30, 14:00 Europe/Istanbul. One unpublished pick per channel per run.",
+        "height": 576,
+        "width": 1344,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3744,
+        -752
+      ],
+      "id": "4aec8df6-c522-4559-891c-1abb5d055d10",
+      "name": "Sticky Note40"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "my-videos",
+        "fileKey": "={{ $('Download file').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -1376
+      ],
+      "id": "c29ffaa4-8d9b-46f8-8fc0-421541e8c216",
+      "name": "Delete a file3",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "my-videos",
+        "fileKey": "={{ $('Download file3').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        -352
+      ],
+      "id": "e1b5ec81-ccac-41a4-b7a6-c4a32531170b",
+      "name": "Delete a file4",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Approved! Proceeding to posting..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -512,
+        -1744
+      ],
+      "id": "75f3917d-8d05-4a85-b24b-c9eff238f0a0",
+      "name": "Send a text message4",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Deleted the video as requested, prooceding to show a new one..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -1248
+      ],
+      "id": "9605188a-3706-43f0-996b-19647474ed47",
+      "name": "Send a text message7",
+      "webhookId": "c6e8595d-1a1e-4730-b19f-706dba4d63d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Game Youtube!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -1408
+      ],
+      "id": "dfedb418-c0c3-48fa-88d3-148cc9b38987",
+      "name": "Send a text message6",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Game Instagram!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -1632
+      ],
+      "id": "51ad22cc-268f-421b-9269-63c7f04d7d4c",
+      "name": "Send a text message5",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Tech Instagram!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -624
+      ],
+      "id": "f896a581-56d5-44ae-9315-e234d0b4f907",
+      "name": "Send a text message8",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Tech Youtube!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -416
+      ],
+      "id": "e004d33b-49d9-4c96-bb4c-fc2061c28faf",
+      "name": "Send a text message9",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Deleted the video as requested, prooceding to show a new one..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        -224
+      ],
+      "id": "7f030e41-1567-4d82-943c-d764e86415b2",
+      "name": "Send a text message10",
+      "webhookId": "c6e8595d-1a1e-4730-b19f-706dba4d63d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Sport Instagram!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        496
+      ],
+      "id": "cf5cca7f-c9b3-4434-a2d7-f03afbd031ca",
+      "name": "Send a text message11",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Sport Youtube!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        704
+      ],
+      "id": "664c5eb5-a1ed-42a8-b5e1-a0a8d8bf6d89",
+      "name": "Send a text message12",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Deleted the video as requested, prooceding to show a new one..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        800
+      ],
+      "id": "e19b4c9e-e23c-4f25-8d30-76eb22e0dc7f",
+      "name": "Send a text message13",
+      "webhookId": "c6e8595d-1a1e-4730-b19f-706dba4d63d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "my-videos",
+        "fileKey": "={{ $('Download file6').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        672
+      ],
+      "id": "e9415cfd-6376-43eb-82f0-d18880c550e3",
+      "name": "Delete a file5",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Approved! Proceeding to posting..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        -720
+      ],
+      "id": "455340f5-75b3-46e2-9d30-57722793d03c",
+      "name": "Send a text message14",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7df975b8-504d-48e5-8565-b66a6d43e842",
+              "leftValue": "={{ $('Publish').item.json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b99a4e8a-5845-4c66-8f4b-fb79d107b77d",
+              "leftValue": "={{ $('Upload to Youtube').first().json.uploadId }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        -1872
+      ],
+      "id": "081335f7-3219-4418-8e59-f17de4077f66",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=on posting game channel, encountered error, on node : Publish check error : YT or IG post incomplete",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        -1648
+      ],
+      "id": "e6ca9393-3b00-4393-bcb3-de126c6fd2bf",
+      "name": "Send a text message15",
+      "webhookId": "318e79a7-7dbc-4bd7-9a1a-6e601fbf516d",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1ac01c3-a1d5-4bc9-a7dc-3dc80fed3d9c",
+              "leftValue": "={{ $('Upload a video1').first().json.uploadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7634d3d9-5701-418d-94d1-1e80302c9cd6",
+              "leftValue": "={{ $('Publish1').item.json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        -864
+      ],
+      "id": "d47f0311-ee6d-4f9c-963c-8ecd3ae0440f",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=on posting tech channel, encountered error, on node : Publish1 check error : YT or IG post incomplete",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        -624
+      ],
+      "id": "40b3a5fe-c78a-42cb-851e-4cf6c3370d5c",
+      "name": "Send a text message16",
+      "webhookId": "318e79a7-7dbc-4bd7-9a1a-6e601fbf516d",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1ac01c3-a1d5-4bc9-a7dc-3dc80fed3d9c",
+              "leftValue": "={{ $('Upload a video2').first().json.uploadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7f86e423-593a-422b-ae58-4597c0beb94f",
+              "leftValue": "={{ $('Publish2').item.json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        256
+      ],
+      "id": "4931407f-0562-42c8-8156-88a64ee43ae3",
+      "name": "If6",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=on posting sport channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        512
+      ],
+      "id": "a2e635e9-3507-4327-917d-37a28ea428f6",
+      "name": "Send a text message17",
+      "webhookId": "318e79a7-7dbc-4bd7-9a1a-6e601fbf516d",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Approved! Proceeding to posting..",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        384
+      ],
+      "id": "cb309ade-8cdd-4f90-aab3-f037fe10e11e",
+      "name": "Send a text message18",
+      "webhookId": "be515875-010f-4555-abbd-6d952db04046",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Select Random One').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "20",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $('Select Random One').item.json.Caption }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "tags": "={{ String($('Select Random One').item.json['Alt Text'] || '').split(/[,;|\\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 15).join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -1872
+      ],
+      "id": "ebb79d0a-09b8-410f-83ac-0492a24d24d1",
+      "name": "Upload to Youtube",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "GoodnewsGameYT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4bb49bf-7421-4701-b81c-610dc61e6651",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1920,
+        -1648
+      ],
+      "id": "ad788181-de76-4841-b2b2-b5a998fd98a4",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Everything looks posted on Goodnews Game! Chill a bit",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1920,
+        -1504
+      ],
+      "id": "71baa5a2-5abc-48f6-816a-51d48c88519e",
+      "name": "Send a text message19",
+      "webhookId": "2cf8f634-9780-4cf3-b859-d5d2d7cdf1e1",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4bb49bf-7421-4701-b81c-610dc61e6651",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1920,
+        -608
+      ],
+      "id": "36b3b12f-6abd-4dcd-8e5e-3af6dc2b2cc0",
+      "name": "If8"
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Everything looks posted on Goodnews Tech! Chill a bit",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1952,
+        -480
+      ],
+      "id": "78901572-3053-4794-9c35-f22785b79598",
+      "name": "Send a text message20",
+      "webhookId": "2cf8f634-9780-4cf3-b859-d5d2d7cdf1e1",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4bb49bf-7421-4701-b81c-610dc61e6651",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        400
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "If9",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Everything looks posted on Goodnews Sport! Chill a bit",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1968,
+        544
+      ],
+      "id": "9cc621fe-9e84-4f6b-8dec-4cdc8218a97f",
+      "name": "Send a text message21",
+      "webhookId": "2cf8f634-9780-4cf3-b859-d5d2d7cdf1e1",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f7f7d180-1aad-4de4-94d9-84f27ad74bab",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": 1448568675,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c70dd885-514b-4760-ac7c-2f54e6cc5caf",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": "=1681400487",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3344,
+        -608
+      ],
+      "id": "4ef03d4c-19ee-4d08-9502-cbefce5e0a95",
+      "name": "User Gate",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c70dd885-514b-4760-ac7c-2f54e6cc5caf",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/publish",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2944,
+        -608
+      ],
+      "id": "c880449d-41f9-4562-927b-e70f006c3d5b",
+      "name": "Command Gate",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Looking up for unpublished videos and selecting one",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2560,
+        -624
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Send a text message22",
+      "webhookId": "55334cdf-b29b-457a-b2ea-92acd090a375",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Deleted"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One').item.json.Id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -688,
+        -1248
+      ],
+      "id": "3c451318-f547-43a6-89f1-d072a2185b94",
+      "name": "Update a row",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One').item.json.Id }}"
+            },
+            {
+              "fieldName": "Posted on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        320,
+        -1184
+      ],
+      "id": "d303bd84-6fe7-4657-b1ee-7a51a6cd64ad",
+      "name": "Update a row5",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/mshhlpc9plr21zw/records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xc-token",
+              "value": "={{ $env.NOCODB_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        -1648
+      ],
+      "id": "5241fdd1-3ddb-49d9-bde4-fe6022a47079",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27ac5fd3-a0bd-4c42-b1cd-4bf27e9569e8",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Published",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ec406650-287a-405d-ba15-310c8704bbe1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "85d0e364-27dc-43ea-8330-b4696809ec2b",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "goodnews_gamenews",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1984,
+        -1824
+      ],
+      "id": "7df1d6db-f5e4-4611-ac06-0ef05470088f",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -2144,
+        -1824
+      ],
+      "id": "d219b9d6-7164-47d1-90ea-20a2e1b52abc",
+      "name": "Get many rows",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Deleted"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One1').item.json.Id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -848,
+        -224
+      ],
+      "id": "60eebdf2-7aff-4c3c-87fd-96d34dd63267",
+      "name": "Update a row6",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One1').item.json.Id }}"
+            },
+            {
+              "fieldName": "Posted on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        144,
+        -208
+      ],
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Update a row7",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Deleted"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One2').item.json.Id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -848,
+        800
+      ],
+      "id": "5942d25a-2508-49fc-9695-a84aec1851f5",
+      "name": "Update a row8",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Select Random One2').item.json.Id }}"
+            },
+            {
+              "fieldName": "Posted on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        176,
+        912
+      ],
+      "id": "a8e38b12-e6f5-49e1-a708-5f30dbcc13f2",
+      "name": "Update a row9",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/mshhlpc9plr21zw/records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xc-token",
+              "value": "={{ $env.NOCODB_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        -624
+      ],
+      "id": "41ea837b-fce8-4f05-bac0-9586c4e0f0f2",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27ac5fd3-a0bd-4c42-b1cd-4bf27e9569e8",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Published",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ec406650-287a-405d-ba15-310c8704bbe1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "85d0e364-27dc-43ea-8330-b4696809ec2b",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "goodnews_technews",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1984,
+        -800
+      ],
+      "id": "4523fd0c-530a-40a7-9b4c-68a9a795feb2",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -2144,
+        -800
+      ],
+      "id": "b3b906c1-2b47-410a-9f76-a4e22d59b2e7",
+      "name": "Get many rows1",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/mshhlpc9plr21zw/records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xc-token",
+              "value": "={{ $env.NOCODB_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        400
+      ],
+      "id": "c07cbb3d-65d6-45f5-8faa-f15c5c050dd3",
+      "name": "HTTP Request2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27ac5fd3-a0bd-4c42-b1cd-4bf27e9569e8",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Published",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ec406650-287a-405d-ba15-310c8704bbe1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "85d0e364-27dc-43ea-8330-b4696809ec2b",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "goodnews_sportnews",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1984,
+        224
+      ],
+      "id": "91b54748-04f6-4654-b2c3-0d23dec516ed",
+      "name": "Filter2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -2144,
+        224
+      ],
+      "id": "fe8da3f4-b587-4107-9b14-6e7b38c0be4a",
+      "name": "Get many rows2",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 13
+            },
+            {
+              "triggerAtHour": 13,
+              "triggerAtMinute": 30
+            },
+            {
+              "triggerAtHour": 14
+            }
+          ]
+        }
+      },
+      "id": "57abce37-8d53-4526-a1e1-d041aa969260",
+      "name": "Post at 13:00 13:30 14:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2752,
+        -624
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/mshhlpc9plr21zw/records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xc-token",
+              "value": "={{ $env.NOCODB_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        1600
+      ],
+      "id": "9492e791-879e-4d95-b91a-9055314abade",
+      "name": "Beauty Fetch Outputs",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -2144,
+        1424
+      ],
+      "id": "3d8a24da-013e-4031-8dd7-1ad218250a88",
+      "name": "Beauty Get Outputs",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27ac5fd3-a0bd-4c42-b1cd-4bf27e9569e8",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Published",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ec406650-287a-405d-ba15-310c8704bbe1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "85d0e364-27dc-43ea-8330-b4696809ec2b",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "goodnews_beautynews",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1984,
+        1424
+      ],
+      "id": "6bcabe82-b9ed-4932-bd9f-084ce119f27b",
+      "name": "Beauty Filter Unpublished",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4bb49bf-7421-4701-b81c-610dc61e6651",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        1600
+      ],
+      "id": "f0d45bc9-7d89-42b5-ae10-a625e8a617fb",
+      "name": "Beauty Has Unpublished",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Everything looks posted on Goodnews Beauty! Chill a bit",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1968,
+        1744
+      ],
+      "id": "4b330af6-c93a-4f58-aebe-f07f4eaac325",
+      "name": "Beauty Nothing To Post",
+      "webhookId": "38cf6d7b-b42e-431b-b4de-11c77e4e7659",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        1600
+      ],
+      "id": "5f58ca20-7656-40e6-8c8f-863b853f120b",
+      "name": "Beauty Select Random One",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json['Name (On Drive)'] }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "",
+            "mode": "list"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1616,
+        1600
+      ],
+      "id": "d73d9d30-edf6-4c78-a262-b60777425d11",
+      "name": "Goodnews Beauty",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1456,
+        1600
+      ],
+      "id": "76f5c60a-dc58-454e-b8b5-94f7377749dd",
+      "name": "Beauty Download Preview",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "my-videos",
+        "fileName": "={{ $json.name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        1600
+      ],
+      "id": "34e62b47-74c8-4fb8-8c8b-8836691b56ae",
+      "name": "Beauty Upload to S3",
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Beauty').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        1456
+      ],
+      "id": "bf7324f8-a9ae-4b4b-87aa-d4f211bb222c",
+      "name": "Beauty Download Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Beauty Select Random One').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "26",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $('Beauty Select Random One').item.json.Caption }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "tags": "={{ String($('Beauty Select Random One').item.json['Alt Text'] || '').split(/[,;|\\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 15).join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        1456
+      ],
+      "id": "63649a44-46e3-47e8-aa0e-399c92a55d2f",
+      "name": "Beauty Upload to YouTube",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "reels",
+        "node": "",
+        "graphApiVersion": "v25.0",
+        "videoUrl": "=https://drive.google.com/uc?export=download&id={{ $('Beauty Download Preview').item.json.id }}",
+        "caption": "={{ $('Beauty Select Random One').item.json.Content }}",
+        "additionalFields": {
+          "altText": "={{ String($('Beauty Select Random One').item.json['Alt Text'] || '').trim().slice(0, 1000) }}"
+        }
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        1456
+      ],
+      "id": "fc6f6f73-f262-4a50-8c2e-89dccbeb1ce2",
+      "name": "Beauty Publish Instagram",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1ac01c3-a1d5-4bc9-a7dc-3dc80fed3d9c",
+              "leftValue": "={{ $('Beauty Upload to YouTube').first().json.uploadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7f86e423-593a-422b-ae58-4597c0beb94f",
+              "leftValue": "={{ $('Beauty Publish Instagram').item.json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        1456
+      ],
+      "id": "b4cd5e39-43ee-4663-bec5-af945b5efe99",
+      "name": "Beauty Both Posted",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Beauty Instagram!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        1696
+      ],
+      "id": "bd043fbe-7b56-44e9-a959-226d4e9c6b57",
+      "name": "Beauty Done Instagram",
+      "webhookId": "9dee8490-0340-40ed-b8b6-be9da2c57748",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Beauty Youtube!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        1904
+      ],
+      "id": "66f918dc-6260-42ce-bbed-77670e4323e6",
+      "name": "Beauty Done YouTube",
+      "webhookId": "df192f6b-3632-4fca-bbd3-3d8b7f484e9a",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=on posting beauty channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        1712
+      ],
+      "id": "36a2e383-186f-40b6-a9e8-a53e34b6ab62",
+      "name": "Beauty Post Incomplete",
+      "webhookId": "cfff4870-8f6f-4624-aa88-9e56a0347149",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Beauty Select Random One').item.json.Id }}"
+            },
+            {
+              "fieldName": "Posted on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        176,
+        2112
+      ],
+      "id": "81ed9466-0541-4308-bc8f-fba6780701b6",
+      "name": "Beauty Mark Published",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "my-videos",
+        "fileKey": "={{ $('Beauty Download Preview').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        1872
+      ],
+      "id": "0b616f35-7881-44fc-b692-286a24d907a8",
+      "name": "Beauty Delete S3 File",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "f23560b8-a5d6-4f10-9faa-f280e4d494e8",
+      "name": "Sticky Beauty Placeholder",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        1216
+      ],
+      "parameters": {
+        "content": "## Auto Post - GOODNEWS_BEAUTYNEWS (PLACEHOLDER)\nCloned from the sport chain, all nodes disabled. To go live: set the Drive folder on \"Goodnews Beauty\", the YouTube credential on \"Beauty Upload to YouTube\", the Instagram credential + account id on \"Beauty Publish Instagram\", then enable every node in this group.",
+        "height": 1056,
+        "width": 2656,
+        "color": 4
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://nocodb:8080/api/v2/tables/mshhlpc9plr21zw/records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xc-token",
+              "value": "={{ $env.NOCODB_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        2800
+      ],
+      "id": "cddc427d-0990-49c3-9a3b-073352ca0119",
+      "name": "Style Fetch Outputs",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -2144,
+        2624
+      ],
+      "id": "7bafb6f8-b37c-431e-a810-b7b795b9c569",
+      "name": "Style Get Outputs",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27ac5fd3-a0bd-4c42-b1cd-4bf27e9569e8",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Published",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ec406650-287a-405d-ba15-310c8704bbe1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "85d0e364-27dc-43ea-8330-b4696809ec2b",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "goodnews_stylenews",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1984,
+        2624
+      ],
+      "id": "38e618e2-5b83-4461-848d-7ef08c5aabbf",
+      "name": "Style Filter Unpublished",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4bb49bf-7421-4701-b81c-610dc61e6651",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        2800
+      ],
+      "id": "21fe2788-81eb-4adb-b528-c2bf62641bbd",
+      "name": "Style Has Unpublished",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "Everything looks posted on Goodnews Style! Chill a bit",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1968,
+        2944
+      ],
+      "id": "d72c053c-ade6-47cb-a72c-591674687985",
+      "name": "Style Nothing To Post",
+      "webhookId": "528781f7-8102-4e1f-bf23-2d4d686d023e",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst random = items[Math.floor(Math.random() * items.length)];\nreturn [random];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        2800
+      ],
+      "id": "9c267cc7-23e7-4d8c-a475-3c5b37387719",
+      "name": "Style Select Random One",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json['Name (On Drive)'] }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "",
+            "mode": "list"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1616,
+        2800
+      ],
+      "id": "c0e54661-cfce-4ccb-a073-f650b96ef0c0",
+      "name": "Goodnews Style",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1456,
+        2800
+      ],
+      "id": "f37ea58c-e9f5-49b9-8a06-ebd7aed0df57",
+      "name": "Style Download Preview",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "my-videos",
+        "fileName": "={{ $json.name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        2800
+      ],
+      "id": "fbb3f2cd-3c0a-48a3-88aa-17b7c25a12b8",
+      "name": "Style Upload to S3",
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Goodnews Style').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        2656
+      ],
+      "id": "0462bb9d-4c0c-4bbb-886c-90502690b596",
+      "name": "Style Download Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Style Select Random One').item.json.Title }}",
+        "regionCode": "US",
+        "categoryId": "26",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $('Style Select Random One').item.json.Caption }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "tags": "={{ String($('Style Select Random One').item.json['Alt Text'] || '').split(/[,;|\\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 15).join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        2656
+      ],
+      "id": "8459c87e-a56f-4c62-96c0-38b9ee4d28a7",
+      "name": "Style Upload to YouTube",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "reels",
+        "node": "",
+        "graphApiVersion": "v25.0",
+        "videoUrl": "=https://drive.google.com/uc?export=download&id={{ $('Style Download Preview').item.json.id }}",
+        "caption": "={{ $('Style Select Random One').item.json.Content }}",
+        "additionalFields": {
+          "altText": "={{ String($('Style Select Random One').item.json['Alt Text'] || '').trim().slice(0, 1000) }}"
+        }
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        2656
+      ],
+      "id": "4359122b-f348-4a52-8e23-f389af40ac2c",
+      "name": "Style Publish Instagram",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1ac01c3-a1d5-4bc9-a7dc-3dc80fed3d9c",
+              "leftValue": "={{ $('Style Upload to YouTube').first().json.uploadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7f86e423-593a-422b-ae58-4597c0beb94f",
+              "leftValue": "={{ $('Style Publish Instagram').item.json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        2656
+      ],
+      "id": "b3d20475-ec4e-48e9-84df-cf7697a9e697",
+      "name": "Style Both Posted",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Style Instagram!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        2896
+      ],
+      "id": "d1bf6c1f-8c24-4279-8664-ec3aa402c52b",
+      "name": "Style Done Instagram",
+      "webhookId": "c02931f1-3948-46c2-bc67-bd94d9d58c69",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=Done! Posted on Goodnews Style Youtube!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        3104
+      ],
+      "id": "93ab2431-9517-4ba7-9c1c-45d7ff67a93a",
+      "name": "Style Done YouTube",
+      "webhookId": "ab30f903-1f72-44e7-ab7e-438a9156ac8b",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "1448568675",
+        "text": "=on posting style channel, encountered error, on node : Publish2 check error : YT or IG post incomplete",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        2912
+      ],
+      "id": "0ae7c202-fa22-4467-9c73-ff910b73736c",
+      "name": "Style Post Incomplete",
+      "webhookId": "b999402e-8bc8-4370-a23a-5cab32bd85c6",
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": "wwxanjg9",
+        "projectId": "p3cnhr2i70frikb",
+        "table": "mshhlpc9plr21zw",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldName": "=Id",
+              "fieldValue": "={{ $('Style Select Random One').item.json.Id }}"
+            },
+            {
+              "fieldName": "Posted on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        176,
+        3312
+      ],
+      "id": "60dc1be7-7fb7-4e21-9944-642e1e86d32b",
+      "name": "Style Mark Published",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "NocoDB Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "my-videos",
+        "fileKey": "={{ $('Style Download Preview').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        3072
+      ],
+      "id": "6fb9e9ad-476d-4cd0-91f1-78dca9a6ed25",
+      "name": "Style Delete S3 File",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "s3": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "S3 account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "d320bbb0-6868-49d0-abdf-4605a7295a15",
+      "name": "Sticky Style Placeholder",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        2416
+      ],
+      "parameters": {
+        "content": "## Auto Post - GOODNEWS_STYLENEWS (PLACEHOLDER)\nCloned from the sport chain, all nodes disabled. To go live: set the Drive folder on \"Goodnews Style\", the YouTube credential on \"Style Upload to YouTube\", the Instagram credential + account id on \"Style Publish Instagram\", then enable every node in this group.",
+        "height": 1056,
+        "width": 2656,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Goodnews Game": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Select Random One": {
+      "main": [
+        [
+          {
+            "node": "Goodnews Game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Upload to Youtube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file3": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message14",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish1": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upload a video1": {
+      "main": [
+        [
+          {
+            "node": "Publish1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Select Random One1": {
+      "main": [
+        [
+          {
+            "node": "Goodnews Tech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file4": {
+      "main": [
+        [
+          {
+            "node": "Upload a video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goodnews Tech": {
+      "main": [
+        [
+          {
+            "node": "Download file3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Download file6": {
+      "main": [
+        [
+          {
+            "node": "Upload a file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message2": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message18",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete a file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish2": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upload a video2": {
+      "main": [
+        [
+          {
+            "node": "Publish2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Select Random One2": {
+      "main": [
+        [
+          {
+            "node": "Goodnews Sport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file7": {
+      "main": [
+        [
+          {
+            "node": "Upload a video2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goodnews Sport": {
+      "main": [
+        [
+          {
+            "node": "Download file6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send a text message4": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message7": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message10": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message13": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message14": {
+      "main": [
+        [
+          {
+            "node": "Download file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message5": {
+      "main": [
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send a text message6": {
+      "main": [
+        [
+          {
+            "node": "Update a row5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Send a text message8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message8": {
+      "main": [
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message9": {
+      "main": [
+        [
+          {
+            "node": "Update a row7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Send a text message11",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message11": {
+      "main": [
+        [
+          {
+            "node": "Send a text message12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message12": {
+      "main": [
+        [
+          {
+            "node": "Update a row9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message18": {
+      "main": [
+        [
+          {
+            "node": "Download file7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Youtube": {
+      "main": [
+        [
+          {
+            "node": "Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Select Random One",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message19",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If8": {
+      "main": [
+        [
+          {
+            "node": "Select Random One1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If9": {
+      "main": [
+        [
+          {
+            "node": "Select Random One2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message21",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Gate": {
+      "main": [
+        [
+          {
+            "node": "Command Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Command Gate": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message22": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Beauty Fetch Outputs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Style Fetch Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row6": {
+      "main": [
+        [
+          {
+            "node": "Send a text message10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row8": {
+      "main": [
+        [
+          {
+            "node": "Send a text message13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Get many rows2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows2": {
+      "main": [
+        [
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "If8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "If9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        [
+          {
+            "node": "Download file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file2": {
+      "main": [
+        [
+          {
+            "node": "Download file7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row5": {
+      "main": [
+        [
+          {
+            "node": "Delete a file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row7": {
+      "main": [
+        [
+          {
+            "node": "Delete a file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row9": {
+      "main": [
+        [
+          {
+            "node": "Delete a file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post at 13:00 13:30 14:00": {
+      "main": [
+        [
+          {
+            "node": "Send a text message22",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Fetch Outputs": {
+      "main": [
+        [
+          {
+            "node": "Beauty Get Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Get Outputs": {
+      "main": [
+        [
+          {
+            "node": "Beauty Filter Unpublished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Filter Unpublished": {
+      "main": [
+        [
+          {
+            "node": "Beauty Has Unpublished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Has Unpublished": {
+      "main": [
+        [
+          {
+            "node": "Beauty Select Random One",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Beauty Nothing To Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Select Random One": {
+      "main": [
+        [
+          {
+            "node": "Goodnews Beauty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goodnews Beauty": {
+      "main": [
+        [
+          {
+            "node": "Beauty Download Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Download Preview": {
+      "main": [
+        [
+          {
+            "node": "Beauty Upload to S3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Upload to S3": {
+      "main": [
+        [
+          {
+            "node": "Beauty Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Download Video": {
+      "main": [
+        [
+          {
+            "node": "Beauty Upload to YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Upload to YouTube": {
+      "main": [
+        [
+          {
+            "node": "Beauty Publish Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Publish Instagram": {
+      "main": [
+        [
+          {
+            "node": "Beauty Both Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Both Posted": {
+      "main": [
+        [
+          {
+            "node": "Beauty Done Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Beauty Post Incomplete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Done Instagram": {
+      "main": [
+        [
+          {
+            "node": "Beauty Done YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Done YouTube": {
+      "main": [
+        [
+          {
+            "node": "Beauty Mark Published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beauty Mark Published": {
+      "main": [
+        [
+          {
+            "node": "Beauty Delete S3 File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Fetch Outputs": {
+      "main": [
+        [
+          {
+            "node": "Style Get Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Get Outputs": {
+      "main": [
+        [
+          {
+            "node": "Style Filter Unpublished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Filter Unpublished": {
+      "main": [
+        [
+          {
+            "node": "Style Has Unpublished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Has Unpublished": {
+      "main": [
+        [
+          {
+            "node": "Style Select Random One",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Style Nothing To Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Select Random One": {
+      "main": [
+        [
+          {
+            "node": "Goodnews Style",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goodnews Style": {
+      "main": [
+        [
+          {
+            "node": "Style Download Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Download Preview": {
+      "main": [
+        [
+          {
+            "node": "Style Upload to S3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Upload to S3": {
+      "main": [
+        [
+          {
+            "node": "Style Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Download Video": {
+      "main": [
+        [
+          {
+            "node": "Style Upload to YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Upload to YouTube": {
+      "main": [
+        [
+          {
+            "node": "Style Publish Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Publish Instagram": {
+      "main": [
+        [
+          {
+            "node": "Style Both Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Both Posted": {
+      "main": [
+        [
+          {
+            "node": "Style Done Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Style Post Incomplete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Done Instagram": {
+      "main": [
+        [
+          {
+            "node": "Style Done YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Done YouTube": {
+      "main": [
+        [
+          {
+            "node": "Style Mark Published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style Mark Published": {
+      "main": [
+        [
+          {
+            "node": "Style Delete S3 File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Istanbul",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": {
+    "node:Post at 13:00 13:30 14:00": {
+      "recurrenceRules": [
+        null,
+        null,
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e99d99de-91f9-430c-b7b5-634d18b96e6b",
+  "activeVersionId": null,
+  "versionCounter": 1441,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-04-02T21:11:44.771Z",
+      "createdAt": "2026-04-02T21:11:44.771Z",
+      "role": "workflow:owner",
+      "workflowId": "0nL0hLE2tsfFJ82J",
+      "projectId": "dV6xS6hUmi3DLRVh",
+      "project": {
+        "updatedAt": "2026-02-07T05:07:05.420Z",
+        "createdAt": "2026-02-07T05:03:35.309Z",
+        "id": "dV6xS6hUmi3DLRVh",
+        "name": "example App <user@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7b0c4321-9de3-49cb-866c-12a2f00e9c82"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 588d2617",
+    "description": ""
+  }
+}

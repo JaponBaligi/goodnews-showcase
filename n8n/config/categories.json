@@ -1,0 +1,223 @@
+{
+  "schema_version": 2,
+  "default_category_id": "goodnews_technews",
+  "defaults": {
+    "timing": {
+      "snap_window": 0.12,
+      "merge_gap": 1.5,
+      "max_anchor_jump_seconds": 8
+    },
+    "pacing": {
+      "min_word_gap": 3,
+      "max_drift_seconds": 0.35,
+      "min_beat_seconds": 1.2
+    },
+    "reuse": {
+      "max_per_visual": 3
+    },
+    "budget": {
+      "NEWS": {
+        "per_claim": true
+      },
+      "LIST": {
+        "per_item": 1,
+        "frame": 1
+      },
+      "TUTORIAL": {
+        "per_step": 1
+      }
+    },
+    "diversity": {
+      "max_consecutive_same_class": 2
+    }
+  },
+  "categories": {
+    "goodnews_gamenews": {
+      "vertical": "game",
+      "platform_name": "goodnews_gamenews",
+      "legacy_aliases": [
+        "goodnews_game"
+      ],
+      "drive": {
+        "qa_folder_id": "DRIVE_FOLDER_EXAMPLE"
+      },
+      "lexicon": {
+        "org_nouns": [
+          "studio",
+          "publisher",
+          "developer",
+          "platform",
+          "storefront"
+        ],
+        "product_nouns": [
+          "game",
+          "console",
+          "handheld",
+          "expansion",
+          "update",
+          "engine",
+          "cosmetic",
+          "controller"
+        ],
+        "person_roles": [
+          "designer",
+          "director",
+          "producer",
+          "streamer",
+          "executive"
+        ],
+        "place_nouns": [
+          "arena",
+          "convention",
+          "showcase"
+        ]
+      },
+      "fallback": {
+        "pad_query": "PlayStation 5 console",
+        "ultimate_query": "PlayStation 5 console desk"
+      }
+    },
+    "goodnews_beautynews": {
+      "vertical": "beauty",
+      "platform_name": "goodnews_beautynews",
+      "legacy_aliases": [
+        "goodnews_beauty"
+      ],
+      "drive": {
+        "qa_folder_id": ""
+      },
+      "lexicon": {
+        "org_nouns": [
+          "brand",
+          "beauty group",
+          "retailer",
+          "laboratory",
+          "regulator"
+        ],
+        "product_nouns": [
+          "skincare",
+          "serum",
+          "fragrance",
+          "lipstick",
+          "foundation",
+          "haircare",
+          "device",
+          "ingredient"
+        ],
+        "person_roles": [
+          "founder",
+          "chief executive",
+          "makeup artist",
+          "dermatologist",
+          "chemist",
+          "influencer"
+        ],
+        "place_nouns": [
+          "store",
+          "counter",
+          "laboratory",
+          "salon",
+          "spa"
+        ]
+      },
+      "fallback": {
+        "pad_query": "cosmetics products flat lay",
+        "ultimate_query": "skincare bottles vanity table"
+      }
+    },
+    "goodnews_stylenews": {
+      "vertical": "style",
+      "platform_name": "goodnews_stylenews",
+      "legacy_aliases": [
+        "goodnews_style"
+      ],
+      "drive": {
+        "qa_folder_id": ""
+      },
+      "lexicon": {
+        "org_nouns": [
+          "fashion house",
+          "label",
+          "luxury group",
+          "retailer",
+          "brand"
+        ],
+        "product_nouns": [
+          "collection",
+          "handbag",
+          "sneaker",
+          "garment",
+          "accessory",
+          "capsule",
+          "jewellery"
+        ],
+        "person_roles": [
+          "designer",
+          "creative director",
+          "model",
+          "stylist",
+          "chief executive",
+          "founder"
+        ],
+        "place_nouns": [
+          "runway",
+          "boutique",
+          "atelier",
+          "showroom",
+          "fashion week"
+        ]
+      },
+      "fallback": {
+        "pad_query": "fashion runway show",
+        "ultimate_query": "clothing rack boutique"
+      }
+    },
+    "goodnews_technews": {
+      "vertical": "tech",
+      "platform_name": "goodnews_technews",
+      "legacy_aliases": [
+        "goodnews_tech"
+      ],
+      "drive": {
+        "qa_folder_id": "DRIVE_FOLDER_EXAMPLE"
+      },
+      "lexicon": {
+        "org_nouns": [
+          "company",
+          "startup",
+          "regulator",
+          "agency",
+          "lab",
+          "manufacturer"
+        ],
+        "product_nouns": [
+          "chip",
+          "device",
+          "model",
+          "handset",
+          "vehicle",
+          "drug",
+          "satellite",
+          "app"
+        ],
+        "person_roles": [
+          "chief executive",
+          "founder",
+          "researcher",
+          "engineer",
+          "minister"
+        ],
+        "place_nouns": [
+          "factory",
+          "data centre",
+          "parliament",
+          "launch site"
+        ]
+      },
+      "fallback": {
+        "pad_query": "circuit board close up",
+        "ultimate_query": "technology workspace desk"
+      }
+    }
+  }
+}

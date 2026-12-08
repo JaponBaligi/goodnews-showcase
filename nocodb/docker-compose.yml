@@ -1,0 +1,52 @@
+services:
+  nocodb-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - nocodb_postgres_data:/var/lib/postgresql/data
+    networks:
+      - nocodb_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nocodb:
+    image: nocodb/nocodb:latest
+    container_name: nocodb
+    restart: unless-stopped
+    environment:
+      NC_DB: "pg://nocodb-postgres:5432?u=${POSTGRES_USER}&p=${POSTGRES_PASSWORD}&d=${POSTGRES_DB}"
+      NC_AUTH_JWT_SECRET: ${NC_AUTH_JWT_SECRET}
+      NC_PUBLIC_URL: ${NC_PUBLIC_URL}
+      NC_INVITE_ONLY_SIGNUP: 
+      TZ: ${TZ}
+    expose:
+      - "8080"
+    depends_on:
+      nocodb-postgres:
+        condition: service_healthy
+    networks:
+      - nocodb_internal
+      - n8n_n8n_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  nocodb_postgres_data:
+
+networks:
+  nocodb_internal:
+    driver: bridge
+  n8n_n8n_internal:
+    external: true

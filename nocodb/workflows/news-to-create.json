@@ -1,0 +1,77 @@
+{
+  "name": "NocoDB: News → Add to Create",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nocodb-news-to-create",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-news",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "nocodb-news-to-create"
+    },
+    {
+      "parameters": {
+        "jsCode": "// News -> Create button\nconst nocodbUrl = 'https://nocodb.example.com';\nconst token = String($env.NOCODB_TOKEN || '').trim();\nif (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\nconst tableCreateId = 'TABLE_CREATE';\nconst input = $input.first().json;\nconst body = input.body ?? input;\nconst row = body.data?.rows?.[0] ?? body.rows?.[0];\nif (!row) throw new Error('No row in webhook payload');\nconst title = row.Title ?? '';\nconst content = row.Content ?? '';\nconst category = row.Category ?? '';\nif (!title) throw new Error('News row has no Title');\nconst headers = { 'xc-token': token };\nlet offset = 0; const limit = 100; const existingNames = new Set();\nwhile (true) {\n  const res = await this.helpers.httpRequest({ method: 'GET', url: `${nocodbUrl}/api/v2/tables/${tableCreateId}/records`, headers, qs: { fields: 'Name', limit, offset } });\n  for (const r of res.list ?? []) existingNames.add(r.Name);\n  if (!res.pageInfo?.isLastPage) offset += limit; else break;\n}\nif (existingNames.has(title)) return [{ json: { ok: false, message: `⚠️ \"${title}\" already exists in Create. Skipped.` } }];\nawait this.helpers.httpRequest({ method: 'POST', url: `${nocodbUrl}/api/v2/tables/${tableCreateId}/records`, headers: { ...headers, 'Content-Type': 'application/json' }, body: { Name: title, Text: content, Caption: title, Category: category } });\nreturn [{ json: { ok: true, message: `✅ \"${title}\" has been added to Create.` } }];"
+      },
+      "id": "code-news",
+      "name": "Add to Create",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { message: $json.message } }}",
+        "options": {}
+      },
+      "id": "respond-news",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Add to Create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Create": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

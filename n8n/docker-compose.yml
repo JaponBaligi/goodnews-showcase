@@ -1,0 +1,136 @@
+services:
+  postgres:
+    image: postgres:15.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - n8n_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: n8n-custom:prod
+    container_name: n8n
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    environment:
+      TZ: ${TZ}
+      ASR_API_KEY: ${ASR_API_KEY}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      N8N_RESTRICT_FILE_ACCESS_TO: /data
+      N8N_DEFAULT_BINARY_DATA_MODE: filesystem
+      N8N_DEFAULT_HTTP_TIMEOUT: 1200000
+      N8N_LOG_LEVEL: info
+      N8N_TRUST_PROXY: "true"
+      N8N_PROXY_HOPS: "1"
+      # Code nodes with large payloads; default 30s is too tight under image bake load
+      N8N_RUNNERS_HEARTBEAT_INTERVAL: "120"
+      N8N_RUNNERS_TASK_TIMEOUT: "300"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./data:/data
+      - ../image_dictionary:/data/image_dictionary:ro
+
+    expose:
+      - "5678"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - n8n_internal
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+
+  faster-whisper:
+    build:
+      context: .
+      dockerfile: Dockerfile.faster-whisper
+    container_name: faster-whisper
+    restart: unless-stopped
+
+    expose:
+      - "9000"
+
+    environment:
+      ASR_API_KEY: ${ASR_API_KEY}
+
+    networks:
+      - n8n_internal
+
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    volumes:
+      - whisper_cache:/home/appuser/.cache
+
+    mem_limit: 4g
+    cpus: 2.0
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    user: "0:0"
+    # http2 avoids QUIC tunnel drops that surface as Cloudflare 502s
+    command: tunnel --protocol http2 run
+    volumes:
+      - /etc/cloudflared:/etc/cloudflared:ro
+    restart: unless-stopped
+    networks:
+      - n8n_internal
+
+  piper:
+    build:
+      context: .
+      dockerfile: Dockerfile.piper
+    container_name: piper
+    restart: unless-stopped
+    expose:
+      - "5500"
+    environment:
+      PIPER_API_KEY: ${PIPER_API_KEY}
+    networks:
+      - n8n_internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: 1.0
+
+volumes:
+  n8n_data:
+  postgres_data:
+  shared_media:
+  whisper_cache:
+
+networks:
+  n8n_internal:
+    driver: bridge

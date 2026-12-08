@@ -1,0 +1,653 @@
+{
+  "updatedAt": "2026-09-08T23:20:30.681Z",
+  "createdAt": "2026-05-16T13:21:56.807Z",
+  "id": "qMBmBQw4xcqfOk3i",
+  "name": "Rank Contents",
+  "description": "Two-stage daily ranking: cheap LUNA passes shortlist the top 15 unpublished articles per channel, then TERRA picks the final 3 per channel into the NocoDB Create queue, so the strong model reads ~45 finalists instead of the whole pool.",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rank-contents",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "DRIVE_FOLDER_EXAMPLE",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        112
+      ],
+      "webhookId": "rank-contents-manual",
+      "notesInFlow": true,
+      "notes": "POST /webhook/rank-contents for dry-run / on-demand"
+    },
+    {
+      "parameters": {
+        "jsCode": "const nocodbUrl = 'http://nocodb:8080';\nconst token = String($env.NOCODB_TOKEN || '').trim();\nif (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\nconst NEWS = 'TABLE_NEWS';\nconst CREATE = 'TABLE_CREATE';\n\nasync function fetchAll(tableId, fields) {\n  const rows = [];\n  let offset = 0;\n  const limit = 100;\n  while (true) {\n    const qs = { limit, offset };\n    if (fields && fields.length) qs.fields = fields.join(',');\n    const res = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `${nocodbUrl}/api/v2/tables/${tableId}/records`,\n      headers: { 'xc-token': token },\n      qs,\n    });\n    rows.push(...(res.list || []));\n    if (!res.pageInfo || res.pageInfo.isLastPage) break;\n    offset += limit;\n  }\n  return rows;\n}\n\nconst newsItems = await fetchAll.call(this, NEWS, [\n  'Id', 'Title', 'Content', 'Category', 'Url', 'ImageUrl', 'Published Date',\n]);\nconst createItems = await fetchAll.call(this, CREATE, ['Name', 'Status']);\nconst existingNames = new Set(\n  createItems.map((r) => String(r.Name || '').trim().toLowerCase()).filter(Boolean)\n);\n\nconst ALIAS = {\n  goodnews_gamenews: 'game',\n  goodnews_game: 'game',\n  goodnews_beautynews: 'beauty',\n  goodnews_beauty: 'beauty',\n  goodnews_stylenews: 'style',\n  goodnews_style: 'style',\n  goodnews_technews: 'tech',\n  goodnews_tech: 'tech',\n  game: 'game',\n  beauty: 'beauty',\n  style: 'style',\n  tech: 'tech',\n};\nconst CANON = { game: 'goodnews_gamenews', beauty: 'goodnews_beautynews', style: 'goodnews_stylenews', tech: 'goodnews_technews' };\n\nconst SKIP_RE = /podcast\\s+roundup|weekly\\s+podcast|event\\s+promo|discount|%\\s*off|coupon|giveaway|unavailable|page\\s+not\\s+found|subscribe\\s+now|ticket\\s+link/i;\nconst MIN_CONTENT = 80;\n// Beauty/style sources fed by Google News RSS carry title-only content.\nconst MIN_CONTENT_BY_VERT = { beauty: 25, style: 25 };\nconst POOL_CAP = 80;\nconst SHORTLIST_SIZE = 15;\n\nfunction verticalOf(cat) {\n  const key = String(cat || '').trim().toLowerCase();\n  return ALIAS[key] || null;\n}\n\nfunction normTitle(t) {\n  return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n}\n\nfunction hardSkip(row) {\n  const title = String(row.Title || '').trim();\n  const content = String(row.Content || '').trim();\n  if (!title) return 'no_title';\n  if (existingNames.has(title.toLowerCase())) return 'already_in_create';\n  const minContent = MIN_CONTENT_BY_VERT[verticalOf(row.Category)] || MIN_CONTENT;\n  if (content.length < minContent) return 'tiny_content';\n  if (SKIP_RE.test(title + '\\n' + content)) return 'skip_rule';\n  return null;\n}\n\nfunction archiveShape(row, vert, reason) {\n  const v = vert || verticalOf(row.Category) || 'unknown';\n  return {\n    id: row.Id,\n    title: String(row.Title || '').trim(),\n    content: String(row.Content || '').trim().slice(0, 1200),\n    category: CANON[v] || String(row.Category || ''),\n    url: row.Url || '',\n    imageUrl: row.ImageUrl || '',\n    publishedDate: row['Published Date'] || null,\n    vertical: v,\n    reason: reason || '',\n  };\n}\n\nconst skipped = [];\nconst pools = { tech: [], beauty: [], style: [], game: [] };\nconst seenTitles = new Set();\n\nfor (const row of newsItems) {\n  const reason = hardSkip(row);\n  if (reason) {\n    skipped.push(archiveShape(row, verticalOf(row.Category), reason));\n    continue;\n  }\n  const key = normTitle(row.Title);\n  if (key && seenTitles.has(key)) {\n    skipped.push(archiveShape(row, verticalOf(row.Category), 'duplicate_title'));\n    continue;\n  }\n  const vert = verticalOf(row.Category);\n  if (!vert || !pools[vert]) {\n    skipped.push(archiveShape(row, null, 'bad_category'));\n    continue;\n  }\n  if (key) seenTitles.add(key);\n  pools[vert].push(archiveShape(row, vert, ''));\n}\n\nfor (const v of Object.keys(pools)) {\n  pools[v].sort((a, b) => String(b.publishedDate || '').localeCompare(String(a.publishedDate || '')));\n  const overflow = pools[v].slice(POOL_CAP);\n  pools[v] = pools[v].slice(0, POOL_CAP);\n  for (const row of overflow) {\n    skipped.push({ ...row, reason: 'pool_overflow' });\n  }\n}\n\nconst candidateCount = Object.values(pools).reduce((s, p) => s + p.length, 0);\n\nconst LABEL = { tech: 'technology', beauty: 'beauty', style: 'fashion and style', game: 'gaming' };\n\nfunction lunaSystem(vert) {\n  return `You are a ${LABEL[vert]} news editor running a first-pass filter.\n\nYou receive a list of unpublished ${LABEL[vert]} articles. Score each one and return the strongest ${SHORTLIST_SIZE}. This is a shortlist, not a final selection: keep anything plausibly publishable, drop only weak, redundant, or promotional items.\n\nScore each 1-10:\n- Newsworthiness (35%): major events, real developments, breaking news\n- Reader Interest (35%): engagement potential, trending subject, emotional pull\n- Timeliness (20%): current relevance and urgency\n- Uniqueness (10%): fresh angle, not a rehash of another item in the list\n\nDrop: podcast roundups, event promos, discount deals, dead or unavailable articles, near-duplicates of a higher-scoring item.\n\nReturn ONLY JSON, no markdown fence:\n{\"items\":[{\"id\":<numeric id>,\"scores\":{\"ns\":1-10,\"ri\":1-10,\"tl\":1-10,\"uq\":1-10},\"overall\":<number>,\"reason\":\"<max 12 words>\"}]}\n\noverall = 0.35*ns + 0.35*ri + 0.20*tl + 0.10*uq. Sort items by overall descending. Return at most ${SHORTLIST_SIZE} items, fewer if the pool is smaller. Use the exact numeric id given for each article.`;\n}\n\nconst lunaPrompts = {};\nfor (const v of Object.keys(pools)) {\n  lunaPrompts[v] = {\n    system: lunaSystem(v),\n    user: JSON.stringify({ vertical: v, articles: pools[v] }),\n    count: pools[v].length,\n  };\n}\n\nconst byId = {};\nfor (const v of Object.keys(pools)) {\n  for (const row of pools[v]) byId[String(row.id)] = row;\n}\n\nreturn [{\n  json: {\n    lunaPrompts,\n    pools,\n    byId,\n    skipped,\n    candidateCount,\n    shortlistSize: SHORTLIST_SIZE,\n    skipCount: skipped.length,\n    newsTotal: newsItems.length,\n    createNameCount: existingNames.size,\n    empty: candidateCount === 0,\n  },\n}];\n"
+      },
+      "id": "3c10a66c-c6aa-41e1-8423-56f457d43739",
+      "name": "Prepare Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-candidates",
+              "leftValue": "={{ $json.candidateCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        112
+      ],
+      "id": "e5417b5a-2c7e-43c5-bb4d-97e9d3e96e80",
+      "name": "IF Has Candidates"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst prep = $('Prepare Candidates').first().json;\nconst finals = $('Build Finalist Set').first().json;\nconst shortlists = finals.shortlists || {};\nconst shortlistById = finals.shortlistById || {};\nconst PER_VERTICAL = 3;\n\nasync function dumpAllNews(prep, winners, linkMsg) {\n  const nocodbUrl = 'http://nocodb:8080';\n  const token = String($env.NOCODB_TOKEN || '').trim();\n  if (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\n  const headers = { 'xc-token': token, 'Content-Type': 'application/json' };\n  const DUMP = 'TABLE_DUMP';\n  const NEWS = 'TABLE_NEWS';\n  const pools = prep.pools || {};\n  const skipped = Array.isArray(prep.skipped) ? prep.skipped : [];\n  const rankedAt = new Date().toISOString();\n  const metaById = {};\n  for (const w of winners || []) metaById[String(w.id)] = w;\n\n  const archiveRows = [];\n  const seen = new Set();\n  function pushRow(row, extra) {\n    const id = row.id;\n    if (id == null || seen.has(String(id))) return;\n    seen.add(String(id));\n    const meta = metaById[String(id)];\n    archiveRows.push({\n      Title: row.title,\n      Content: row.content,\n      Category: row.category,\n      Url: row.url || null,\n      ImageUrl: row.imageUrl || null,\n      'Published Date': row.publishedDate || null,\n      RankedAt: rankedAt,\n      Selected: !!(meta && meta.selected),\n      Rank: meta ? meta.rank : null,\n      Overall: meta ? meta.overall : null,\n      Reason: meta ? meta.reason : (row.reason || extra || ''),\n      Scores: meta ? JSON.stringify(meta.scores || {}) : '',\n      SourceNewsId: row.id,\n      Vertical: row.vertical || 'unknown',\n    });\n  }\n\n  for (const v of Object.keys(pools)) {\n    for (const row of pools[v] || []) pushRow(row, '');\n  }\n  for (const row of skipped) pushRow(row, row.reason || 'skipped');\n\n  let archived = 0;\n  const BATCH = 50;\n  for (let i = 0; i < archiveRows.length; i += BATCH) {\n    const chunk = archiveRows.slice(i, i + BATCH);\n    if (!chunk.length) continue;\n    await this.helpers.httpRequest({\n      method: 'POST',\n      url: `${nocodbUrl}/api/v2/tables/${DUMP}/records`,\n      headers,\n      body: chunk,\n    });\n    archived += chunk.length;\n  }\n\n  const newsIds = archiveRows.map((r) => r.SourceNewsId).filter((x) => x != null);\n  let deleted = 0;\n  for (let i = 0; i < newsIds.length; i += BATCH) {\n    const ids = newsIds.slice(i, i + BATCH);\n    if (!ids.length) continue;\n    await this.helpers.httpRequest({\n      method: 'DELETE',\n      url: `${nocodbUrl}/api/v2/tables/${NEWS}/records`,\n      headers,\n      body: ids.map((id) => ({ Id: id })),\n    });\n    deleted += ids.length;\n  }\n\n  return { archived, deleted, linkMsg: linkMsg || '', archiveCount: archiveRows.length };\n}\n\nconst RANK_KEYS = ['tech', 'beauty', 'style', 'game'];\n\nfunction looksRanked(o) {\n  return o && typeof o === 'object' && RANK_KEYS.some((k) => Array.isArray(o[k]));\n}\n\nfunction parseJsonText(text) {\n  let raw = String(text || '').trim();\n  if (!raw) return null;\n  if (raw.startsWith('```')) {\n    raw = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '');\n  }\n  try {\n    return JSON.parse(raw);\n  } catch (_) {\n    const m = raw.match(/\\{[\\s\\S]*\\}/);\n    if (!m) return null;\n    try {\n      return JSON.parse(m[0]);\n    } catch (_e) {\n      return null;\n    }\n  }\n}\n\n// The OpenAI node may hand back the JSON already parsed (json_object text\n// format) or as a string in any of several response shapes.\nfunction parseRanked(j) {\n  const candidates = [\n    j?.output?.[0]?.content?.[0]?.text,\n    j?.[0]?.content?.[0]?.text,\n    j?.content?.[0]?.text,\n    j?.text,\n    j?.output_text,\n    j?.content,\n    j?.choices?.[0]?.message?.content,\n    j?.message?.content,\n    j?.output,\n    j,\n  ];\n  for (const c of candidates) {\n    if (c == null) continue;\n    if (typeof c === 'string') {\n      const parsed = parseJsonText(c);\n      if (looksRanked(parsed)) return parsed;\n    } else if (looksRanked(c)) {\n      return c;\n    }\n  }\n  let dump;\n  try {\n    dump = JSON.stringify(j);\n  } catch (_) {\n    dump = String(j);\n  }\n  throw new Error('TERRA returned no parsable ranking JSON: ' + String(dump).slice(0, 600));\n}\n\nconst ranked = parseRanked($json);\nif (!ranked || typeof ranked !== 'object') {\n  throw new Error('TERRA JSON root must be an object');\n}\n\nconst VERTS = ['tech', 'beauty', 'style', 'game'];\nconst winners = [];\nconst winnerIds = new Set();\n\nfor (const v of VERTS) {\n  const arr = Array.isArray(ranked[v]) ? ranked[v] : [];\n  const picked = [];\n  for (const item of arr) {\n    const id = String(item && item.id);\n    const src = shortlistById[id];\n    if (!src || src.vertical !== v || winnerIds.has(id)) continue;\n    winnerIds.add(id);\n    picked.push({\n      ...src,\n      rank: Number(item.rank) || picked.length + 1,\n      overall: Number(item.overall) || null,\n      reason: String(item.reason || ''),\n      scores: item.scores || {},\n      selected: true,\n      vertical: v,\n    });\n    if (picked.length >= PER_VERTICAL) break;\n  }\n  // TERRA can under-fill a channel. Backfill from the first-pass shortlist so\n  // every vertical still gets its quota when material exists.\n  for (const src of shortlists[v] || []) {\n    if (picked.length >= PER_VERTICAL) break;\n    const id = String(src.id);\n    if (winnerIds.has(id)) continue;\n    winnerIds.add(id);\n    picked.push({\n      ...src,\n      rank: picked.length + 1,\n      overall: src.lunaOverall || null,\n      reason: src.lunaReason || 'backfill_from_shortlist',\n      scores: src.lunaScores || {},\n      selected: true,\n      vertical: v,\n    });\n  }\n  picked.forEach((w, i) => { w.rank = i + 1; });\n  winners.push(...picked);\n}\n\nconst nocodbUrl = 'http://nocodb:8080';\nconst token = String($env.NOCODB_TOKEN || '').trim();\nif (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\nconst headers = { 'xc-token': token, 'Content-Type': 'application/json' };\nconst CREATE = 'TABLE_CREATE';\n\nasync function fetchCreateNames() {\n  const names = new Set();\n  let offset = 0;\n  const limit = 100;\n  while (true) {\n    const res = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `${nocodbUrl}/api/v2/tables/${CREATE}/records`,\n      headers: { 'xc-token': token },\n      qs: { fields: 'Name', limit, offset },\n    });\n    for (const r of res.list || []) names.add(String(r.Name || '').trim().toLowerCase());\n    if (!res.pageInfo || res.pageInfo.isLastPage) break;\n    offset += limit;\n  }\n  return names;\n}\n\nconst existing = await fetchCreateNames.call(this);\nlet created = 0;\nlet createSkipped = 0;\nfor (const w of winners) {\n  const key = w.title.toLowerCase();\n  if (existing.has(key)) {\n    createSkipped++;\n    continue;\n  }\n  await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${nocodbUrl}/api/v2/tables/${CREATE}/records`,\n    headers,\n    body: {\n      Name: w.title,\n      Text: w.content,\n      Caption: w.title,\n      Category: w.category,\n    },\n  });\n  existing.add(key);\n  created++;\n}\n\nlet linkMsg = '';\ntry {\n  const linkRes = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'http://n8n:5678/webhook/nocodb-link-platforms',\n    headers: { 'Content-Type': 'application/json' },\n    body: {},\n    returnFullResponse: false,\n  });\n  linkMsg = typeof linkRes === 'string' ? linkRes : JSON.stringify(linkRes || {}).slice(0, 300);\n} catch (e) {\n  try {\n    const linkRes = await this.helpers.httpRequest({\n      method: 'POST',\n      url: 'https://n8n.example.com/webhook/nocodb-link-platforms',\n      headers: { 'Content-Type': 'application/json' },\n      body: {},\n    });\n    linkMsg = typeof linkRes === 'string' ? linkRes : JSON.stringify(linkRes || {}).slice(0, 300);\n  } catch (e2) {\n    linkMsg = 'link_failed: ' + String(e2.message || e2);\n  }\n}\n\nconst dump = await dumpAllNews.call(this, prep, winners, linkMsg);\n\nreturn [{\n  json: {\n    ok: true,\n    newsTotal: prep.newsTotal,\n    candidateCount: prep.candidateCount,\n    finalistCount: finals.finalistCount,\n    degradedVerticals: finals.degradedVerticals || [],\n    skipCount: prep.skipCount,\n    winners: winners.map((w) => ({\n      id: w.id,\n      title: w.title,\n      vertical: w.vertical,\n      rank: w.rank,\n      overall: w.overall,\n    })),\n    created,\n    createSkipped,\n    archived: dump.archived,\n    deleted: dump.deleted,\n    linkMsg,\n  },\n}];\n"
+      },
+      "id": "2b37c1d4-bf9e-4739-8972-27a24c6e6524",
+      "name": "Apply Rank Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst prep = $input.first().json;\n\nasync function dumpAllNews(prep, winners, linkMsg) {\n  const nocodbUrl = 'http://nocodb:8080';\n  const token = String($env.NOCODB_TOKEN || '').trim();\n  if (!token) throw new Error('NOCODB_TOKEN env is not set on n8n');\n  const headers = { 'xc-token': token, 'Content-Type': 'application/json' };\n  const DUMP = 'TABLE_DUMP';\n  const NEWS = 'TABLE_NEWS';\n  const pools = prep.pools || {};\n  const skipped = Array.isArray(prep.skipped) ? prep.skipped : [];\n  const rankedAt = new Date().toISOString();\n  const metaById = {};\n  for (const w of winners || []) metaById[String(w.id)] = w;\n\n  const archiveRows = [];\n  const seen = new Set();\n  function pushRow(row, extra) {\n    const id = row.id;\n    if (id == null || seen.has(String(id))) return;\n    seen.add(String(id));\n    const meta = metaById[String(id)];\n    archiveRows.push({\n      Title: row.title,\n      Content: row.content,\n      Category: row.category,\n      Url: row.url || null,\n      ImageUrl: row.imageUrl || null,\n      'Published Date': row.publishedDate || null,\n      RankedAt: rankedAt,\n      Selected: !!(meta && meta.selected),\n      Rank: meta ? meta.rank : null,\n      Overall: meta ? meta.overall : null,\n      Reason: meta ? meta.reason : (row.reason || extra || ''),\n      Scores: meta ? JSON.stringify(meta.scores || {}) : '',\n      SourceNewsId: row.id,\n      Vertical: row.vertical || 'unknown',\n    });\n  }\n\n  for (const v of Object.keys(pools)) {\n    for (const row of pools[v] || []) pushRow(row, '');\n  }\n  for (const row of skipped) pushRow(row, row.reason || 'skipped');\n\n  let archived = 0;\n  const BATCH = 50;\n  for (let i = 0; i < archiveRows.length; i += BATCH) {\n    const chunk = archiveRows.slice(i, i + BATCH);\n    if (!chunk.length) continue;\n    await this.helpers.httpRequest({\n      method: 'POST',\n      url: `${nocodbUrl}/api/v2/tables/${DUMP}/records`,\n      headers,\n      body: chunk,\n    });\n    archived += chunk.length;\n  }\n\n  const newsIds = archiveRows.map((r) => r.SourceNewsId).filter((x) => x != null);\n  let deleted = 0;\n  for (let i = 0; i < newsIds.length; i += BATCH) {\n    const ids = newsIds.slice(i, i + BATCH);\n    if (!ids.length) continue;\n    await this.helpers.httpRequest({\n      method: 'DELETE',\n      url: `${nocodbUrl}/api/v2/tables/${NEWS}/records`,\n      headers,\n      body: ids.map((id) => ({ Id: id })),\n    });\n    deleted += ids.length;\n  }\n\n  return { archived, deleted, linkMsg: linkMsg || '', archiveCount: archiveRows.length };\n}\n\nconst dump = await dumpAllNews.call(this, prep, [], '');\nreturn [{\n  json: {\n    ok: true,\n    message: 'No eligible News candidates to rank; dumped skips/overflow to WeeklyDump.',\n    newsTotal: prep.newsTotal,\n    candidateCount: 0,\n    skipCount: prep.skipCount,\n    created: 0,\n    createSkipped: 0,\n    archived: dump.archived,\n    deleted: dump.deleted,\n    winners: [],\n    linkMsg: '',\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        432
+      ],
+      "id": "45d38fe5-c9f3-4b42-802b-2f4f893108b0",
+      "name": "Empty Summary"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "id": "aa2cef33-f2fb-4ee1-bc8c-36a88ceb9dfe",
+      "name": "Daily 06:15 Istanbul",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        304
+      ],
+      "notesInFlow": true,
+      "notes": "Uses n8n TZ=Europe/Istanbul"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "GPT-5.6-LUNA"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.tech.system }}"
+            },
+            {
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.tech.user }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "7c940684-ffe6-4b2c-97b4-67c9b9129c67",
+      "name": "LUNA Shortlist Tech",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "First pass over the tech pool, returns top 15"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "GPT-5.6-LUNA"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.beauty.system }}"
+            },
+            {
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.beauty.user }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "f122dd17-4cce-444c-aa47-ee470c1b7f75",
+      "name": "LUNA Shortlist Beauty",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "First pass over the sport pool, returns top 15"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "GPT-5.6-LUNA"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.game.system }}"
+            },
+            {
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.game.user }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "82653d87-c120-4981-b3c9-2e21c802baaa",
+      "name": "LUNA Shortlist Game",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1520,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "First pass over the game pool, returns top 15"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('Prepare Candidates').first().json;\nconst pools = prep.pools || {};\nconst byId = prep.byId || {};\nconst SHORTLIST = Number(prep.shortlistSize) || 15;\n\nconst NODE_BY_VERT = {\n  tech: 'LUNA Shortlist Tech',\n  beauty: 'LUNA Shortlist Beauty',\n  style: 'LUNA Shortlist Style',\n  game: 'LUNA Shortlist Game',\n};\n\nfunction extractText(j) {\n  if (j == null) return '';\n  if (typeof j === 'string') return j;\n  return (\n    j?.output?.[0]?.content?.[0]?.text ||\n    j?.[0]?.content?.[0]?.text ||\n    j?.content?.[0]?.text ||\n    j?.text ||\n    (typeof j?.content === 'string' ? j.content : '') ||\n    j?.choices?.[0]?.message?.content ||\n    ''\n  );\n}\n\nfunction parseJson(text) {\n  let raw = String(text || '').trim();\n  if (raw.startsWith('```')) {\n    raw = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '');\n  }\n  try {\n    return JSON.parse(raw);\n  } catch (_) {\n    const m = raw.match(/\\{[\\s\\S]*\\}/);\n    if (!m) return null;\n    try {\n      return JSON.parse(m[0]);\n    } catch (_e) {\n      return null;\n    }\n  }\n}\n\n// A LUNA branch can fail or return unparseable text. Falling back to recency\n// order keeps the vertical represented instead of dropping it from the run.\nfunction shortlistFor(vert) {\n  const pool = pools[vert] || [];\n  if (!pool.length) return { items: [], degraded: false };\n  let parsed = null;\n  try {\n    parsed = parseJson(extractText($(NODE_BY_VERT[vert]).first().json));\n  } catch (_) {\n    parsed = null;\n  }\n  const arr = parsed && Array.isArray(parsed.items) ? parsed.items : null;\n  if (!arr || !arr.length) {\n    return {\n      items: pool.slice(0, SHORTLIST).map((row) => ({ ...row, lunaOverall: null, lunaReason: 'luna_fallback_recency' })),\n      degraded: true,\n    };\n  }\n  const out = [];\n  const seen = new Set();\n  for (const item of arr) {\n    const id = String(item && item.id);\n    const src = byId[id];\n    if (!src || src.vertical !== vert || seen.has(id)) continue;\n    seen.add(id);\n    out.push({\n      ...src,\n      lunaOverall: Number(item.overall) || null,\n      lunaScores: item.scores || {},\n      lunaReason: String(item.reason || ''),\n    });\n    if (out.length >= SHORTLIST) break;\n  }\n  if (!out.length) {\n    return {\n      items: pool.slice(0, SHORTLIST).map((row) => ({ ...row, lunaOverall: null, lunaReason: 'luna_fallback_recency' })),\n      degraded: true,\n    };\n  }\n  return { items: out, degraded: false };\n}\n\nconst shortlists = {};\nconst degraded = [];\nfor (const vert of ['tech', 'beauty', 'style', 'game']) {\n  const res = shortlistFor(vert);\n  shortlists[vert] = res.items;\n  if (res.degraded) degraded.push(vert);\n}\n\nconst finalistCount = Object.values(shortlists).reduce((s, p) => s + p.length, 0);\n\nconst terraSystem = `You are the senior editor making the final call for today's publication across four channels: technology, beauty, fashion/style, gaming.\n\nYou receive pre-shortlisted articles per channel, already filtered by a first-pass editor. Pick exactly 3 per channel: 12 total. If a channel has fewer than 3 shortlisted articles, return all of them for that channel.\n\nJudge on:\n- Newsworthiness (35%): significance of the event itself\n- Reader Interest (35%): how many people will care and click\n- Timeliness (20%): still current at publication time\n- Uniqueness (10%): distinct from the other picks in the same channel\n\nHard rules:\n- Never select two articles covering the same underlying story, even across channels.\n- Prefer concrete developments over speculation, opinion, or roundups.\n- rank 1 is the strongest item in that channel, then 2, then 3.\n\nReturn ONLY JSON, no markdown fence:\n{\"tech\":[{\"id\":<numeric id>,\"rank\":1,\"scores\":{\"ns\":1-10,\"ri\":1-10,\"tl\":1-10,\"uq\":1-10},\"overall\":<number>,\"reason\":\"<max 20 words>\"}],\"beauty\":[...],\"style\":[...],\"game\":[...]}\n\noverall = 0.35*ns + 0.35*ri + 0.20*tl + 0.10*uq. Use the exact numeric id given for each article.`;\n\nfunction terraShape(row) {\n  return {\n    id: row.id,\n    title: row.title,\n    content: String(row.content || '').slice(0, 800),\n    url: row.url || '',\n    publishedDate: row.publishedDate || null,\n    firstPassScore: row.lunaOverall,\n  };\n}\n\nconst terraUser = JSON.stringify({\n  tech: shortlists.tech.map(terraShape),\n  beauty: shortlists.beauty.map(terraShape),\n  style: shortlists.style.map(terraShape),\n  game: shortlists.game.map(terraShape),\n});\n\nconst shortlistById = {};\nfor (const vert of ['tech', 'beauty', 'style', 'game']) {\n  for (const row of shortlists[vert]) shortlistById[String(row.id)] = row;\n}\n\nreturn [{\n  json: {\n    terraSystem,\n    terraUser,\n    shortlists,\n    shortlistById,\n    finalistCount,\n    degradedVerticals: degraded,\n  },\n}];\n"
+      },
+      "id": "203e0a18-a4bf-40db-96af-6dbd8fed5ab4",
+      "name": "Build Finalist Set",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -80
+      ],
+      "notes": "Collects the three shortlists, falls back to recency for a failed branch, builds the TERRA prompt"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-terra",
+          "mode": "list",
+          "cachedResultName": "GPT-5.6-TERRA"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $json.terraSystem }}"
+            },
+            {
+              "content": "={{ $json.terraUser }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "99da1520-f93e-4665-b238-f3d48aafdff9",
+      "name": "TERRA Final Twelve",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      },
+      "notes": "Final selection over ~45 finalists, 3 per channel"
+    },
+    {
+      "parameters": {
+        "content": "## Stage 0 - Candidate pool\nPull unpublished News rows, drop already-queued / promo / thin / duplicate-title items, keep up to 80 per channel sorted by recency.",
+        "height": 240,
+        "width": 420,
+        "color": 4
+      },
+      "id": "a69cfff2-5317-4d62-8053-09f7b3e0c59d",
+      "name": "Sticky Stage 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -592
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 1 - LUNA shortlists\nOne cheap pass per channel (tech, beauty, style, game), each returns its top 15. A failed or unparseable branch falls back to recency order so the channel is never dropped.",
+        "height": 240,
+        "width": 980,
+        "color": 4
+      },
+      "id": "e359b1fd-ca04-4806-9291-6e85e87a1434",
+      "name": "Sticky Stage 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -592
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 2 - TERRA final twelve\n~60 finalists go to the strong model, which picks 3 per channel across 4 channels. Channel balance is enforced in code afterwards, not trusted to the prompt.",
+        "height": 240,
+        "width": 660,
+        "color": 3
+      },
+      "id": "3ce96f9f-ba49-4c11-bd49-1ee256ee584b",
+      "name": "Sticky Stage 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -592
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "GPT-5.6-LUNA"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.style.system }}"
+            },
+            {
+              "content": "={{ $('Prepare Candidates').first().json.lunaPrompts.style.user }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "285c9a55-78cb-419a-84ea-0cb6a74e2ac2",
+      "name": "LUNA Shortlist Style",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1280,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID_EXAMPLE",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "First pass over the sport pool, returns top 15"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Candidates": {
+      "main": [
+        [
+          {
+            "node": "IF Has Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Has Candidates": {
+      "main": [
+        [
+          {
+            "node": "LUNA Shortlist Tech",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Empty Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LUNA Shortlist Tech": {
+      "main": [
+        [
+          {
+            "node": "LUNA Shortlist Beauty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LUNA Shortlist Game": {
+      "main": [
+        [
+          {
+            "node": "Build Finalist Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Finalist Set": {
+      "main": [
+        [
+          {
+            "node": "TERRA Final Twelve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 06:15 Istanbul": {
+      "main": [
+        [
+          {
+            "node": "Prepare Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LUNA Shortlist Beauty": {
+      "main": [
+        [
+          {
+            "node": "LUNA Shortlist Style",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LUNA Shortlist Style": {
+      "main": [
+        [
+          {
+            "node": "LUNA Shortlist Game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TERRA Final Twelve": {
+      "main": [
+        [
+          {
+            "node": "Apply Rank Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Istanbul"
+  },
+  "staticData": {
+    "node:Daily 06:00 Istanbul": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Daily 07:00 Istanbul": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Daily 06:15 Istanbul": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "nodeGroups": [
+    {
+      "id": "38d861e2-be5f-4f3a-b36f-13bc0102c700",
+      "name": "LUNA shortlists",
+      "nodeIds": [
+        "7c940684-ffe6-4b2c-97b4-67c9b9129c67",
+        "9cb5f711-17b7-4409-b893-2aac4879cdd4",
+        "82653d87-c120-4981-b3c9-2e21c802baaa"
+      ],
+      "description": "Per-channel first pass, top 15 each"
+    },
+    {
+      "id": "9c6cd00c-ddc8-497e-ba3f-9a357f0003b1",
+      "name": "Final selection",
+      "nodeIds": [
+        "203e0a18-a4bf-40db-96af-6dbd8fed5ab4",
+        "99da1520-f93e-4665-b238-f3d48aafdff9",
+        "2b37c1d4-bf9e-4739-8972-27a24c6e6524"
+      ],
+      "description": "TERRA picks 3 per channel, then results are written to NocoDB"
+    }
+  ],
+  "pinData": {},
+  "versionId": "5469d0e3-c904-48ce-9480-d789aa39c740",
+  "activeVersionId": null,
+  "versionCounter": 77,
+  "triggerCount": 2,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-05-16T13:21:56.807Z",
+      "createdAt": "2026-05-16T13:21:56.807Z",
+      "role": "workflow:owner",
+      "workflowId": "qMBmBQw4xcqfOk3i",
+      "projectId": "dV6xS6hUmi3DLRVh",
+      "project": {
+        "updatedAt": "2026-02-07T05:07:05.420Z",
+        "createdAt": "2026-02-07T05:03:35.309Z",
+        "id": "dV6xS6hUmi3DLRVh",
+        "name": "example App <user@example.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7b0c4321-9de3-49cb-866c-12a2f00e9c82"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 8410d676",
+    "description": ""
+  }
+}

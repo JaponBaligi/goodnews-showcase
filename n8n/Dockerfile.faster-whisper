@@ -1,0 +1,32 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV HF_HOME=/home/appuser/.cache
+ENV XDG_CACHE_HOME=/home/appuser/.cache
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
+# Create appuser and pre-create Hugging Face cache folder with correct permissions
+RUN useradd -m -u 10001 appuser \
+ && mkdir -p /home/appuser/.cache/hub \
+ && chown -R appuser:appuser /home/appuser/.cache
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    faster-whisper \
+    fastapi \
+    uvicorn \
+    python-multipart
+
+COPY server.py /app/server.py
+RUN chown -R appuser:appuser /app /home/appuser /home/appuser/.cache/hub
+
+USER appuser
+
+EXPOSE 9000
+
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "9000"]

@@ -1,0 +1,42 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends wget ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 10002 piperuser
+WORKDIR /app
+
+RUN wget -q https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz \
+ && tar -xzf piper_linux_x86_64.tar.gz \
+ && rm piper_linux_x86_64.tar.gz
+
+RUN mkdir -p /app/voices
+# en_US-lessac-medium (test)
+
+RUN wget -q -O /app/voices/en_US-lessac-medium.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/medium/en_US-lessac-medium.onnx" \
+ && wget -q -O /app/voices/en_US-lessac-medium.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+
+# en_US-libritts_r-medium (multi-speaker, use speaker_id 8699)
+RUN wget -q -O /app/voices/en_US-libritts_r-medium.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx" \
+ && wget -q -O /app/voices/en_US-libritts_r-medium.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx.json"
+
+#de_DE-thorsten-high (replaces en_GB-alan-medium; also used as brand-narrator-v2)
+RUN wget -q -O /app/voices/de_DE-thorsten-high.onnx \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx" \
+ && wget -q -O /app/voices/de_DE-thorsten-high.onnx.json \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json"
+
+RUN pip install --no-cache-dir fastapi uvicorn pydantic
+COPY server_piper.py /app/server_piper.py
+RUN chown -R piperuser:piperuser /app
+USER piperuser
+EXPOSE 5500
+CMD ["uvicorn", "server_piper:app", "--host", "0.0.0.0", "--port", "5500"]
