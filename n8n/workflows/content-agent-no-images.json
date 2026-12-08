@@ -36,7 +36,7 @@
         240,
         96
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "1b4a3797-cdf8-4c23-9a14-6500d62d191b",
       "name": "Sticky Note14"
     },
     {
@@ -53,7 +53,7 @@
       ],
       "id": "cd28e78d-6d90-48d8-91b5-f3b802497d02",
       "name": "Webhook11",
-      "webhookId": "DRIVE_FOLDER_EXAMPLE",
+      "webhookId": "19994cbd-0ff4-4d21-b2a9-d9848e00106d",
       "disabled": true
     },
     {
@@ -221,15 +221,15 @@
         1568,
         768
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "1db82838-975d-4b61-b29b-8aca901be916",
       "name": "Get Boi a Chair"
     },
     {
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -332,15 +332,15 @@
         576,
         768
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "18c9eaf4-99b5-4ce5-a577-1701cc528a91",
       "name": "Normalize Duration"
     },
     {
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -507,7 +507,7 @@
         832,
         768
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "18faa733-66a6-4cfe-ae6c-d63630025f24",
       "name": "Calculate Target Duration"
     },
     {
@@ -539,7 +539,7 @@
         1664,
         1312
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "15021b81-37cf-433d-ba06-3514f998d396",
       "name": "Trim Video",
       "credentials": {
         "sshPassword": {
@@ -634,7 +634,7 @@
         784,
         1584
       ],
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "12f2d2c0-56a9-4c51-b9f4-884816db01be",
       "name": "Prepare Output"
     },
     {
@@ -748,8 +748,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -783,8 +783,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -818,8 +818,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -853,8 +853,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -888,8 +888,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -923,8 +923,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -1027,8 +1027,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "getAll",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "returnAll": true,
         "options": {
@@ -1122,8 +1122,8 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "update",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
         "table": "TABLE_CREATE",
         "fieldsUi": {
           "fieldValues": [
@@ -1169,9 +1169,9 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "create",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
-        "table": "mshhlpc9plr21zw",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
+        "table": "TABLE_APPROVAL",
         "fieldsUi": {
           "fieldValues": [
             {
@@ -1556,9 +1556,9 @@
       "parameters": {
         "authentication": "nocoDbApiToken",
         "operation": "create",
-        "workspaceId": "wwxanjg9",
-        "projectId": "p3cnhr2i70frikb",
-        "table": "mbig4l9o3ndo7jt",
+        "workspaceId": "WORKSPACE_EXAMPLE",
+        "projectId": "PROJECT_EXAMPLE",
+        "table": "TABLE_MISC",
         "fieldsUi": {
           "fieldValues": [
             {

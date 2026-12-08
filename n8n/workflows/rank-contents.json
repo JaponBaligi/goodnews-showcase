@@ -9,7 +9,7 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "1c41643b-f466-4770-9e2a-8317e658dd8a",
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -25,7 +25,7 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "DRIVE_FOLDER_EXAMPLE",
+      "id": "1f509cb6-152b-4f7b-8b3e-838bb38ee7c2",
       "name": "Webhook Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
