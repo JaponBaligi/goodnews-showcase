@@ -2,7 +2,7 @@
 
 ## Secrets
 
-- **Do not commit secrets** — API tokens, personal access tokens (for example NocoDB `nc_pat_*`), OAuth refresh tokens, private keys, or live webhook URLs belong in environment variables or a secrets manager, not in git.
+- **Do not commit secrets** — API tokens, NocoDB personal access tokens, OAuth refresh tokens, private keys, or live webhook URLs belong in environment variables or a secrets manager, not in git.
 - **Use `.env.example` as a template only** — copy to `.env` locally; keep `.env` out of version control (see `gitignore` in the export root).
 - **Rotate if exposed** — if a token ever appears in a commit, log, or exported bundle, revoke and rotate it immediately, including production credentials that may have been mirrored from a private repo.
 
